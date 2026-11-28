@@ -1,1 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2a36">
+  <title>Golden Grain · Settings</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%A3%3C/text%3E%3C/svg%3E">
 
+  <script>
+    (function () {
+      try {
+        const root = document.documentElement;
+        const saved = localStorage.getItem('goldenGrainTheme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved || (prefersDark ? 'dark' : 'light');
+        root.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — identical to inventory / support pages
+       ============================================================ */
+    :root {
+      --bg: #f6f1e7;
+      --sf: #ffffff;
+      --sf2: #fbf7f0;
+      --sf3: #f3ece0;
+      --tx: #241a10;
+      --tx2: #6b5943;
+      --tx3: #9c8871;
+      --ln: #ece2d3;
+      --ln2: #ddd0bd;
+      --ac: #d48c3b;
+      --ac2: #a9611a;
+      --acbg: #fdf3e3;
+      --ok: #22794d;
+      --okbg: #e5f4ea;
+      --wn: #b46f14;
+      --wnbg: #fdf1de;
+      --dg: #b34141;
+      --dgbg: #fdecec;
+      --nav: #16202b;
+      --sh: 0 10px 30px rgba(90, 60, 20, .08);
+      --sh2: 0 18px 50px rgba(70, 45, 15, .16);
+      --nh: 66px;
+      --radius: 20px;
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #100d09;
+      --sf: #1b1712;
+      --sf2: #221d16;
+      --sf3: #28221a;
+      --tx: #f4ecdd;
+      --tx2: #c6b49c;
+      --tx3: #8d7c67;
+      --ln: #31291f;
+      --ln2: #41372a;
+      --acbg: #3b2c17;
+      --ok: #5cc98a;
+      --okbg: #162c1d;
+      --wn: #f0a64c;
+      --wnbg: #392912;
+      --dg: #ef8080;
+      --dgbg: #3a1d1d;
+      --sh: 0 10px 30px rgba(0,0,0,.45);
+      --sh2: 0 18px 50px rgba(0,0,0,.6);
+      color-scheme: dark;
+    }
+
+    /* ============================================================
+       GLOBAL RESET
+       ============================================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(1000px 500px at 85% -10%, rgba(212, 140, 59, .10), transparent 60%),
+        radial-gradient(800px 500px at -10% 20%, rgba(34, 121, 77, .06), transparent 60%),
+        var(--bg);
+      color: var(--tx);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(var(--nh) + env(safe-area-inset-bottom, 0) + 96px);
+      transition: background .25s ease, color .25s ease;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; border-radius: 6px; }
+    .hide { display: none !important; }
+    ::selection { background: rgba(212, 140, 59, .25); }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      height: calc(var(--nh) + env(safe-area-inset-bottom, 0));
+      display: flex;
+      align-items: stretch;
+      padding: 0 max(8px, env(safe-area-inset-left, 0)) env(safe-area-inset-bottom, 0) max(8px, env(safe-area-inset-right, 0));
+      background: rgba(22, 32, 43, .92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, .20);
+    }
+
+    .nav a {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 8px 3px;
+      border-radius: 16px;
+      min-width: 0;
+      color: #a9bccd;
+      text-decoration: none;
+      font-size: .68rem;
+      font-weight: 650;
+      transition: background .18s ease, color .18s ease, transform .18s ease;
+    }
+
+    .nav a i { font-size: 1.18rem; }
+    .nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+    .nav a:active { transform: scale(.96); }
+    .nav a.on {
+      color: #f3c88b;
+      background: linear-gradient(180deg, rgba(212, 140, 59, .22), rgba(212, 140, 59, .10));
+      box-shadow: inset 0 0 0 1px rgba(212, 140, 59, .22);
+    }
+
+    @media (min-width: 1000px) {
+      body { padding: 0 0 40px 100px; }
+      .nav {
+        top: 0;
+        right: auto;
+        bottom: 0;
+        width: 100px;
+        height: auto;
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 22px 10px;
+        box-shadow: 6px 0 28px rgba(0, 0, 0, .12);
+      }
+      .nav a { flex: 0 0 auto; padding: 14px 0; margin: 4px 0; }
+    }
+
+    @media (max-height: 480px) and (max-width: 999px) {
+      :root { --nh: 56px; }
+      .nav a span { display: none; }
+      body { padding-bottom: calc(var(--nh) + env(safe-area-inset-bottom, 0) + 82px); }
+    }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: calc(20px + env(safe-area-inset-top, 0)) max(18px, env(safe-area-inset-right, 0)) 24px max(18px, env(safe-area-inset-left, 0));
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .brand > i {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #e8a54d, #a9611a);
+      color: #fff;
+      font-size: 1.3rem;
+      box-shadow: 0 10px 24px rgba(176, 111, 31, .28);
+    }
+
+    .brand h1 { font-size: 1.5rem; font-weight: 850; letter-spacing: -.025em; line-height: 1.1; }
+    .brand small { display: block; color: var(--tx2); font-size: .82rem; margin-top: 3px; }
+
+    .ib {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1px solid var(--ln2);
+      background: var(--sf);
+      color: var(--tx2);
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: .18s;
+      box-shadow: var(--sh);
+    }
+
+    .ib:hover {
+      border-color: var(--ac);
+      color: var(--ac2);
+      background: var(--acbg);
+      transform: translateY(-1px);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: var(--sf);
+      border: 1px solid var(--ln2);
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--tx2);
+      white-space: nowrap;
+      box-shadow: var(--sh);
+    }
+
+    .pill.live { color: var(--ok); background: var(--okbg); border-color: transparent; }
+    .pill.off { color: var(--dg); background: var(--dgbg); border-color: transparent; }
+
+    @media (max-width: 700px) {
+      .brand { flex: 1 1 auto; }
+      .brand h1 { font-size: 1.25rem; }
+    }
+    @media (max-width: 520px) {
+      .pill span { display: none; }
+      .pill { padding: 0; width: 42px; justify-content: center; }
+    }
+
+    /* ============================================================
+       SETTINGS CARDS
+       ============================================================ */
+    .settings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 26px;
+      box-shadow: var(--sh);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid var(--ln);
+    }
+
+    .card-header h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -.01em;
+    }
+
+    .card-header h2 i { color: var(--ac2); }
+
+    .card-header p {
+      color: var(--tx2);
+      font-size: .82rem;
+      margin-top: 5px;
+    }
+
+    .card-body { padding: 0; }
+
+    /* Rows */
+    .srow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--ln);
+      flex-wrap: wrap;
+    }
+
+    .srow:last-child { border-bottom: none; }
+
+    .srow-info { flex: 1 1 260px; min-width: 0; }
+    .srow-info h3 { font-size: .92rem; font-weight: 750; margin-bottom: 3px; }
+    .srow-info p { color: var(--tx2); font-size: .82rem; line-height: 1.5; }
+
+    .srow-control { flex-shrink: 0; }
+
+    /* Inputs */
+    .inp, .sel {
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid var(--ln2);
+      border-radius: 13px;
+      background: var(--sf);
+      color: var(--tx);
+      font-size: 15px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      min-width: 180px;
+      max-width: 100%;
+    }
+
+    .inp:focus, .sel:focus {
+      border-color: var(--ac);
+      box-shadow: 0 0 0 4px rgba(212, 140, 59, .14);
+    }
+
+    .inp.sm, .sel.sm { min-width: 110px; max-width: 160px; }
+    .inp.bad { border-color: var(--dg); }
+
+    /* Toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .switch .track {
+      position: absolute;
+      inset: 0;
+      background: var(--ln2);
+      border-radius: 999px;
+      transition: background .2s ease;
+      cursor: pointer;
+    }
+
+    .switch .track::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 4px;
+      top: 4px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,.18);
+      transition: transform .22s cubic-bezier(.3,.9,.3,1);
+    }
+
+    .switch input:checked + .track { background: var(--ac2); }
+    .switch input:checked + .track::before { transform: translateX(22px); }
+    .switch input:focus-visible + .track { outline: 3px solid var(--ac); outline-offset: 3px; }
+    .switch input:disabled + .track { opacity: .45; cursor: not-allowed; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      font-size: .88rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: transform .15s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .btn:active { transform: scale(.96); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .btn-p {
+      background: linear-gradient(135deg, #243447, #16202b);
+      color: #f6ecdc;
+      box-shadow: 0 10px 22px rgba(22, 32, 43, .22);
+    }
+
+    .btn-p i { color: var(--ac); }
+    .btn-p:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(22, 32, 43, .28); }
+
+    :root[data-theme=dark] .btn-p {
+      background: linear-gradient(135deg, #e8a54d, #a9611a);
+      color: #20150a;
+    }
+    :root[data-theme=dark] .btn-p i { color: #20150a; }
+
+    .btn-o {
+      background: var(--sf);
+      border-color: var(--ln2);
+      box-shadow: var(--sh);
+    }
+
+    .btn-o:hover:not(:disabled) {
+      border-color: var(--ac);
+      background: var(--sf2);
+      transform: translateY(-1px);
+    }
+
+    .btn-d {
+      background: var(--sf);
+      border-color: color-mix(in srgb, var(--dg) 35%, transparent);
+      color: var(--dg);
+    }
+
+    .btn-d:hover:not(:disabled) { background: var(--dgbg); }
+
+    /* Danger card */
+    .danger-zone {
+      border: 1px solid color-mix(in srgb, var(--dg) 30%, transparent);
+      background: color-mix(in srgb, var(--dgbg) 40%, var(--sf));
+    }
+
+    .danger-zone .card-header { border-bottom-color: color-mix(in srgb, var(--dg) 20%, transparent); }
+    .danger-zone .card-header h2 i { color: var(--dg); }
+    .danger-zone .srow { border-bottom-color: color-mix(in srgb, var(--dg) 15%, transparent); }
+
+    /* Meta */
+    .meta {
+      text-align: center;
+      padding: 18px 20px 4px;
+      color: var(--tx3);
+      font-size: .78rem;
+      line-height: 1.7;
+    }
+
+    .meta strong { color: var(--tx2); }
+
+    /* Save indicator */
+    .save-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .72rem;
+      font-weight: 650;
+      color: var(--tx3);
+      margin-left: 8px;
+      transition: color .2s;
+    }
+    .save-state.saving { color: var(--wn); }
+    .save-state.saved  { color: var(--ok); }
+    .save-state.error  { color: var(--dg); }
+
+    /* Mobile */
+    @media (max-width: 640px) {
+      .srow { flex-direction: column; align-items: flex-start; }
+      .srow-control { width: 100%; }
+      .inp, .sel { width: 100%; min-width: 0; }
+      .inp.sm, .sel.sm { max-width: none; }
+      .btn { width: 100%; }
+      .srow-control { display: flex; gap: 8px; flex-wrap: wrap; }
+      .srow-control .btn { flex: 1 1 auto; }
+    }
+
+    /* ============================================================
+       TOAST
+       ============================================================ */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nh) + env(safe-area-inset-bottom, 0) + 90px);
+      transform: translate(-50%, 32px);
+      opacity: 0;
+      z-index: 2000;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      background: var(--nav);
+      color: #f5ecdf;
+      padding: 15px 21px;
+      border-radius: 17px;
+      border-left: 4px solid var(--ac);
+      font-size: .9rem;
+      font-weight: 600;
+      box-shadow: var(--sh2);
+      transition: opacity .28s ease, transform .28s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast i { color: var(--ac); flex-shrink: 0; }
+    .toast.error { border-left-color: var(--dg); }
+    .toast.error i { color: var(--dg); }
+
+    @media (min-width: 1000px) {
+      .toast {
+        bottom: 26px;
+        left: auto;
+        right: 26px;
+        transform: translateY(32px);
+        max-width: 440px;
+      }
+      .toast.show { transform: none; }
+    }
+
+    /* ============================================================
+       CONFIRM DIALOG
+       ============================================================ */
+    .ov {
+      position: fixed;
+      inset: 0;
+      z-index: 1300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(28, 18, 8, .58);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      padding: max(20px, env(safe-area-inset-top, 0)) 20px 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .2s ease, visibility .2s ease;
+    }
+
+    .ov.open { opacity: 1; visibility: visible; }
+
+    .pn2 {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 28px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--sh2);
+      transform: translateY(22px) scale(.98);
+      transition: transform .25s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .ov.open .pn2 { transform: none; }
+
+    .cf { padding: 34px 26px; text-align: center; }
+
+    .cf .ic {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--dgbg);
+      color: var(--dg);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      margin: 0 auto 15px;
+    }
+
+    .cf h3 { font-size: 1.12rem; margin-bottom: 7px; }
+    .cf p { color: var(--tx2); font-size: .93rem; line-height: 1.55; margin-top: 7px; }
+    .cf .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+    .cf .row .btn { flex: 1 1 auto; }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" aria-label="Main navigation">
+    <a href="dashboard.html"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>Dashboard</span></a>
+    <a href="inventory.html"><i class="fas fa-boxes-stacked" aria-hidden="true"></i><span>Inventory</span></a>
+    <a href="analytics.html"><i class="fas fa-chart-line" aria-hidden="true"></i><span>Analytics</span></a>
+    <a href="settings.html" class="on" aria-current="page"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    <a href="support.html"><i class="fas fa-circle-question" aria-hidden="true"></i><span>Support</span></a>
+  </nav>
+
+  <main class="main">
+
+    <header class="top">
+      <div class="brand">
+        <i class="fas fa-wheat-awn" aria-hidden="true"></i>
+        <div>
+          <h1>Golden Grain</h1>
+          <small>Settings · Eldoret</small>
+        </div>
+      </div>
+      <span class="pill" id="connPill"></span>
+      <button class="ib" id="themeToggle" aria-label="Switch light or dark mode">
+        <i class="fas fa-moon" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="settings-stack">
+
+      <!-- ============================================================
+           1. NOTIFICATIONS
+           ============================================================ -->
+      <section class="card">
+        <div class="card-header">
+          <h2>
+            <i class="fas fa-bell" aria-hidden="true"></i> Notifications
+            <span class="save-state" id="notifState"></span>
+          </h2>
+          <p>Choose when Golden Grain should alert you about your stock.</p>
+        </div>
+        <div class="card-body">
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Low-stock alerts</h3>
+              <p>Warn me when an item's quantity drops to or below its threshold.</p>
+            </div>
+            <div class="srow-control">
+              <label class="switch">
+                <input type="checkbox" id="notifLow">
+                <span class="track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Out-of-stock alerts</h3>
+              <p>Notify me as soon as an item reaches zero quantity.</p>
+            </div>
+            <div class="srow-control">
+              <label class="switch">
+                <input type="checkbox" id="notifOut">
+                <span class="track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Daily stock summary email</h3>
+              <p>Send me a once-a-day email summarising stock levels and movements.</p>
+            </div>
+            <div class="srow-control">
+              <label class="switch">
+                <input type="checkbox" id="notifDaily">
+                <span class="track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Email destination</h3>
+              <p>Where notifications and daily summaries are delivered.</p>
+            </div>
+            <div class="srow-control">
+              <input class="inp" id="notifEmail" type="email" placeholder="you@example.com">
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           2. RECEIPTS
+           ============================================================ -->
+      <section class="card">
+        <div class="card-header">
+          <h2>
+            <i class="fas fa-receipt" aria-hidden="true"></i> Receipts
+            <span class="save-state" id="receiptState"></span>
+          </h2>
+          <p>Control how stock-issue receipts behave and what they show.</p>
+        </div>
+        <div class="card-body">
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Auto-print after issuing stock</h3>
+              <p>Open the print dialog automatically when a receipt is generated.</p>
+            </div>
+            <div class="srow-control">
+              <label class="switch">
+                <input type="checkbox" id="receiptAutoPrint">
+                <span class="track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Include shop address</h3>
+              <p>Show your shop's physical address on the printed receipt.</p>
+            </div>
+            <div class="srow-control">
+              <label class="switch">
+                <input type="checkbox" id="receiptAddress">
+                <span class="track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Receipt footer message</h3>
+              <p>Friendly closing line printed at the bottom of every receipt.</p>
+            </div>
+            <div class="srow-control">
+              <input class="inp" id="receiptFooter" placeholder="Footer message">
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           3. DATA MANAGEMENT
+           ============================================================ -->
+      <section class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-database" aria-hidden="true"></i> Data management</h2>
+          <p>Export your data or clean up stored records.</p>
+        </div>
+        <div class="card-body">
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Export all stock data</h3>
+              <p>Download every item, quantity, price and status as a CSV file.</p>
+            </div>
+            <div class="srow-control">
+              <button class="btn btn-o" id="exportStock">
+                <i class="fas fa-file-arrow-down" aria-hidden="true"></i> Export stock CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Export movement history</h3>
+              <p>Download all recorded stock movements (receipts, issues, adjustments).</p>
+            </div>
+            <div class="srow-control">
+              <button class="btn btn-o" id="exportHistory">
+                <i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Export history CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Clear stock movement history</h3>
+              <p>Remove all movement records. Current stock levels stay untouched.</p>
+            </div>
+            <div class="srow-control">
+              <button class="btn btn-d" id="clearHistory">
+                <i class="fas fa-eraser" aria-hidden="true"></i> Clear history
+              </button>
+            </div>
+          </div>
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Reset all settings</h3>
+              <p>Restore every setting on this page to its default value.</p>
+            </div>
+            <div class="srow-control">
+              <button class="btn btn-d" id="resetSettings">
+                <i class="fas fa-rotate-left" aria-hidden="true"></i> Reset to defaults
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           4. DANGER ZONE
+           ============================================================ -->
+      <section class="card danger-zone">
+        <div class="card-header">
+          <h2><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Danger zone</h2>
+          <p>These actions are permanent. Please double-check before proceeding.</p>
+        </div>
+        <div class="card-body">
+
+          <div class="srow">
+            <div class="srow-info">
+              <h3>Delete all inventory items</h3>
+              <p>Permanently remove every product from your inventory. This cannot be undone.</p>
+            </div>
+            <div class="srow-control">
+              <button class="btn btn-d" id="deleteAll">
+                <i class="fas fa-trash-can" aria-hidden="true"></i> Delete all items
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <div class="meta">
+        <strong>Golden Grain</strong> · Settings v1.0<br>
+        <span id="lastSaved">Not saved yet</span>
+      </div>
+
+    </div>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <i class="fas fa-check-circle" id="toastIcon" aria-hidden="true"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <div class="ov" id="confirmModal" aria-hidden="true">
+    <div class="pn2" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle">
+      <div class="cf">
+        <div class="ic"><i class="fas fa-triangle-exclamation" id="cfIcon" aria-hidden="true"></i></div>
+        <h3 id="cfTitle"></h3>
+        <p id="cfText"></p>
+        <div class="row">
+          <button class="btn btn-o" id="cfNo">Cancel</button>
+          <button class="btn btn-d" id="cfYes">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         CONFIGURATION — same as inventory.html
+         ============================================================ */
+      const CONFIG = {
+        API_BASE: '',                       // set e.g. 'https://api.goldengrain.co.ke'
+        TOKEN_KEY: 'goldenGrainToken',
+        CREDENTIALS: 'same-origin',
+        TIMEOUT_MS: 15000,
+        PATHS: {
+          items:   '/api/inventory',
+          item:    '/api/inventory/:id',
+          move:    '/api/inventory/:id/movements',
+          history: '/api/inventory/movements',
+          settings:'/api/settings'
+        }
+      };
+
+      const THEME = 'goldenGrainTheme';
+      const GENERIC = 'We couldn’t complete that right now. Please try again in a moment.';
+      const OFFLINE = 'You appear to be offline. Please check your internet connection.';
+
+      const $ = id => document.getElementById(id);
+      const pth = (key, id) => CONFIG.API_BASE.replace(/\/$/, '') + CONFIG.PATHS[key].replace(':id', encodeURIComponent(id || ''));
+      const fail = (msg, dev) => { if (dev) console.error('[GoldenGrain]', dev); return new Error(msg); };
+
+      /* ============================================================
+         HTTP CLIENT — identical behaviour to inventory.html
+         ============================================================ */
+      async function http(method, url, body) {
+        const headers = { Accept: 'application/json' };
+        let token = null;
+        try { token = localStorage.getItem(CONFIG.TOKEN_KEY); } catch (e) {}
+        if (token) headers.Authorization = 'Bearer ' + token;
+        if (body) headers['Content-Type'] = 'application/json';
+
+        if (navigator.onLine === false) throw fail(OFFLINE, 'Offline: ' + method + ' ' + url);
+
+        const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tm = ctl ? setTimeout(() => ctl.abort(), CONFIG.TIMEOUT_MS) : null;
+
+        let res;
+        try {
+          res = await fetch(url, {
+            method,
+            headers,
+            body: body ? JSON.stringify(body) : undefined,
+            credentials: CONFIG.CREDENTIALS,
+            signal: ctl ? ctl.signal : undefined
+          });
+        } catch (e) {
+          throw fail(GENERIC, 'Request failed: ' + method + ' ' + url + ' (' + (e && e.message) + ')');
+        } finally {
+          if (tm) clearTimeout(tm);
+        }
+
+        if (res.status === 401) throw fail('Your session has expired. Please sign in again.', '401 from ' + url);
+
+        let json = null, txt = '';
+        try { txt = await res.text(); json = txt ? JSON.parse(txt) : null; } catch (e) { json = null; }
+
+        if (!res.ok) {
+          const m = json && (json.message || json.error);
+          if (res.status >= 400 && res.status < 500 && typeof m === 'string' && m) throw fail(m);
+          throw fail(GENERIC, 'HTTP ' + res.status + ' from ' + method + ' ' + url + ': ' + txt.slice(0, 300));
+        }
+
+        return json;
+      }
+
+      /* ============================================================
+         TOAST
+         ============================================================ */
+      let toastTimer = null;
+      function toast(msg, type) {
+        clearTimeout(toastTimer);
+        const el = $('toast');
+        $('toastMsg').textContent = msg;
+        $('toastIcon').className = type === 'error' ? 'fas fa-circle-exclamation' : 'fas fa-check-circle';
+        el.className = 'toast show' + (type === 'error' ? ' error' : '');
+        toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+      }
+
+      /* ============================================================
+         THEME
+         ============================================================ */
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        $('themeToggle').innerHTML = '<i class="fas ' + (t === 'dark' ? 'fa-sun' : 'fa-moon') + '"></i>';
+        const meta = document.querySelector('meta[name=theme-color]');
+        if (meta) meta.content = t === 'dark' ? '#100d09' : '#1f2a36';
+      }
+
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem(THEME); } catch (e) {}
+      const prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+      $('themeToggle').addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem(THEME, next); } catch (e) {}
+      });
+
+      /* ============================================================
+         CONNECTION PILL
+         ============================================================ */
+      function setPill() {
+        const p = $('connPill');
+        if (navigator.onLine === false) {
+          p.className = 'pill off';
+          p.innerHTML = '<i class="fas fa-wifi"></i><span>Offline</span>';
+        } else {
+          p.className = 'pill live';
+          p.innerHTML = '<i class="fas fa-sliders"></i><span>Preferences</span>';
+        }
+      }
+      setPill();
+      window.addEventListener('online', setPill);
+      window.addEventListener('offline', setPill);
+
+      /* ============================================================
+         SAVE-STATE INDICATOR (inline per card)
+         ============================================================ */
+      function setSaveState(el, state, msg) {
+        el.className = 'save-state ' + state;
+        el.textContent = msg || '';
+      }
+
+      function markSaving(el)    { setSaveState(el, 'saving', 'Saving…'); }
+      function markSaved(el)     { setSaveState(el, 'saved',  'Saved'); clearTimeout(el._t); el._t = setTimeout(() => setSaveState(el, '', ''), 2500); }
+      function markError(el, m)  { setSaveState(el, 'error',  m || 'Save failed'); }
+
+      function touchLastSaved() {
+        const d = new Date();
+        $('lastSaved').textContent = 'Last saved ' + d.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      /* ============================================================
+         CONFIRM DIALOG
+         ============================================================ */
+      let confirmCallback = null;
+
+      function ask(title, text, yesLabel, callback) {
+        $('cfTitle').textContent = title;
+        $('cfText').textContent = text;
+        $('cfYes').textContent = yesLabel || 'Confirm';
+        confirmCallback = callback;
+        const m = $('confirmModal');
+        m.classList.add('open');
+        m.setAttribute('aria-hidden', 'false');
+        setTimeout(() => $('cfNo').focus(), 100);
+      }
+
+      function closeConfirm() {
+        const m = $('confirmModal');
+        m.classList.remove('open');
+        m.setAttribute('aria-hidden', 'true');
+        confirmCallback = null;
+      }
+
+      $('cfNo').addEventListener('click', closeConfirm);
+      $('cfYes').addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      });
+
+      $('confirmModal').addEventListener('mousedown', e => {
+        if (e.target === $('confirmModal')) closeConfirm();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && $('confirmModal').classList.contains('open')) closeConfirm();
+      });
+
+      /* ============================================================
+         BUTTON BUSY HELPER
+         ============================================================ */
+      function busyBtn(btn, on, label) {
+        if (on) {
+          btn._h = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> ' + (label || 'Working…');
+        } else {
+          btn.disabled = false;
+          if (btn._h) btn.innerHTML = btn._h;
+        }
+      }
+
+      /* ============================================================
+         SETTINGS MODEL — single source of truth
+         ============================================================ */
+      const DEFAULTS = {
+        notifications: { low: true, out: true, daily: false, email: 'immaculat.tallam@gmail.com' },
+        receipts: { autoPrint: false, address: true, footer: 'Asante sana! Thank you for your business.' }
+      };
+
+      let settings = JSON.parse(JSON.stringify(DEFAULTS));
+      let loadedSettings = false;
+      let settingsDebounce = null;
+
+      /* Map the model <-> DOM */
+      function settingsToForm() {
+        $('notifLow').checked      = settings.notifications.low;
+        $('notifOut').checked      = settings.notifications.out;
+        $('notifDaily').checked    = settings.notifications.daily;
+        $('notifEmail').value      = settings.notifications.email;
+
+        $('receiptAutoPrint').checked = settings.receipts.autoPrint;
+        $('receiptAddress').checked   = settings.receipts.address;
+        $('receiptFooter').value      = settings.receipts.footer;
+      }
+
+      function formToSettings() {
+        settings.notifications.low   = $('notifLow').checked;
+        settings.notifications.out   = $('notifOut').checked;
+        settings.notifications.daily = $('notifDaily').checked;
+        settings.notifications.email = $('notifEmail').value.trim();
+
+        settings.receipts.autoPrint = $('receiptAutoPrint').checked;
+        settings.receipts.address   = $('receiptAddress').checked;
+        settings.receipts.footer    = $('receiptFooter').value;
+      }
+
+      /* ============================================================
+         LOAD SETTINGS from backend
+         ============================================================ */
+      async function loadSettings() {
+        try {
+          const res = await http('GET', pth('settings'));
+          const incoming = res && (res.settings || res) || {};
+          if (incoming.notifications) {
+            settings.notifications = Object.assign({}, DEFAULTS.notifications, incoming.notifications);
+          }
+          if (incoming.receipts) {
+            settings.receipts = Object.assign({}, DEFAULTS.receipts, incoming.receipts);
+          }
+          loadedSettings = true;
+          settingsToForm();
+          touchLastSaved();
+        } catch (err) {
+          // Fallback: use defaults so the page still works offline
+          console.warn('[GoldenGrain] Could not load settings, using defaults:', err.message);
+          toast('Using default settings — could not reach server.', 'error');
+          settingsToForm();
+        }
+      }
+
+      /* ============================================================
+         SAVE SETTINGS to backend (debounced per card)
+         ============================================================ */
+      function queueSave(cardStateEl) {
+        formToSettings();
+
+        // Block save if email is invalid
+        const email = settings.notifications.email;
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        if (!emailValid) {
+          $('notifEmail').classList.add('bad');
+          markError(cardStateEl, 'Invalid email');
+          return;
+        }
+        $('notifEmail').classList.remove('bad');
+
+        clearTimeout(settingsDebounce);
+        markSaving(cardStateEl);
+
+        settingsDebounce = setTimeout(async () => {
+          try {
+            await http('PUT', pth('settings'), settings);
+            markSaved(cardStateEl);
+            touchLastSaved();
+          } catch (err) {
+            markError(cardStateEl, 'Save failed');
+            toast(err.message, 'error');
+          }
+        }, 400);
+      }
+
+      /* ---- Wire inputs ---- */
+      ['notifLow', 'notifOut', 'notifDaily'].forEach(id => {
+        $(id).addEventListener('change', () => queueSave($('notifState')));
+      });
+
+      $('notifEmail').addEventListener('change', () => queueSave($('notifState')));
+      $('notifEmail').addEventListener('blur',   () => {
+        const v = $('notifEmail').value.trim();
+        $('notifEmail').classList.toggle('bad', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+      });
+
+      ['receiptAutoPrint', 'receiptAddress'].forEach(id => {
+        $(id).addEventListener('change', () => queueSave($('receiptState')));
+      });
+
+      $('receiptFooter').addEventListener('change', () => {
+        if (!$('receiptFooter').value.trim()) {
+          $('receiptFooter').value = DEFAULTS.receipts.footer;
+        }
+        queueSave($('receiptState'));
+      });
+
+      /* ============================================================
+         CSV EXPORT HELPERS
+         ============================================================ */
+      function csvCell(x) {
+        x = x == null ? '' : String(x);
+        return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
+      }
+
+      function downloadCsv(filename, rows) {
+        const blob = new Blob(['\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      /* ============================================================
+         EXPORT STOCK CSV — real API call
+         ============================================================ */
+      $('exportStock').addEventListener('click', async function () {
+        const btn = this;
+        busyBtn(btn, true, 'Exporting…');
+        try {
+          const res = await http('GET', pth('items'));
+          const list = Array.isArray(res) ? res : (res && res.items);
+          if (!Array.isArray(list) || !list.length) {
+            toast('Nothing to export. Add stock first.', 'error');
+            return;
+          }
+
+          const thresholdOf = i => i.threshold === '' || i.threshold == null ? 5 : Number(i.threshold);
+          const statusOf = i => {
+            const q = Number(i.quantity) || 0;
+            return q <= 0 ? 'Out of stock' : q <= thresholdOf(i) ? 'Low stock' : 'In stock';
+          };
+
+          const rows = [[
+            'Name', 'SKU', 'Category', 'Quantity', 'Unit',
+            'Unit price (Ksh)', 'Stock value (Ksh)', 'Low-stock alert',
+            'Status', 'Supplier', 'Notes'
+          ]];
+
+          list.forEach(i => {
+            const q = Number(i.quantity) || 0;
+            const p = Number(i.price) || 0;
+            rows.push([
+              i.name, i.sku, i.category, q, i.unit, p, q * p,
+              thresholdOf(i), statusOf(i), i.supplier, i.notes
+            ]);
+          });
+
+          downloadCsv('golden-grain-stock-' + new Date().toISOString().slice(0, 10) + '.csv', rows);
+          toast('Stock exported as CSV.');
+        } catch (err) {
+          toast(err.message, 'error');
+        } finally {
+          busyBtn(btn, false);
+        }
+      });
+
+      /* ============================================================
+         EXPORT HISTORY CSV — real API call
+         ============================================================ */
+      $('exportHistory').addEventListener('click', async function () {
+        const btn = this;
+        busyBtn(btn, true, 'Exporting…');
+        try {
+          const res = await http('GET', pth('history'));
+          const list = Array.isArray(res) ? res : (res && res.movements);
+          if (!Array.isArray(list) || !list.length) {
+            toast('No movement history to export.', 'error');
+            return;
+          }
+
+          const rows = [[
+            'Date', 'Item', 'SKU', 'Type', 'Quantity', 'Balance after', 'Customer', 'Reference'
+          ]];
+
+          list.forEach(m => {
+            const when = new Date(m.createdAt || m.t || Date.now())
+              .toLocaleString('en-KE', { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+            rows.push([
+              when,
+              m.itemName || m.name || '',
+              m.sku || '',
+              m.type || '',
+              Number(m.quantity != null ? m.quantity : m.qty) || 0,
+              Number(m.balanceAfter != null ? m.balanceAfter : m.after) || 0,
+              m.customer || m.cust || '',
+              m.note || ''
+            ]);
+          });
+
+          downloadCsv('golden-grain-history-' + new Date().toISOString().slice(0, 10) + '.csv', rows);
+          toast('Movement history exported as CSV.');
+        } catch (err) {
+          toast(err.message, 'error');
+        } finally {
+          busyBtn(btn, false);
+        }
+      });
+
+      /* ============================================================
+         CLEAR HISTORY — real API call with confirmation
+         ============================================================ */
+      $('clearHistory').addEventListener('click', () => {
+        ask(
+          'Clear stock movement history?',
+          'All recorded stock movements will be removed. Your current stock levels will stay exactly as they are. This cannot be undone.',
+          'Clear history',
+          async () => {
+            const btn = $('clearHistory');
+            busyBtn(btn, true, 'Clearing…');
+            try {
+              await http('DELETE', pth('history'));
+              toast('Stock movement history cleared.');
+            } catch (err) {
+              toast(err.message, 'error');
+            } finally {
+              busyBtn(btn, false);
+            }
+          }
+        );
+      });
+
+      /* ============================================================
+         RESET ALL SETTINGS — real API call
+         ============================================================ */
+      $('resetSettings').addEventListener('click', () => {
+        ask(
+          'Reset all settings to defaults?',
+          'This will restore notifications and receipts preferences to their original values. Your inventory data will not be touched.',
+          'Reset settings',
+          async () => {
+            const btn = $('resetSettings');
+            busyBtn(btn, true, 'Resetting…');
+            try {
+              // Try server reset first; fall back to pushing defaults via PUT
+              try {
+                await http('POST', pth('settings') + '/reset');
+              } catch (e) {
+                // If /reset endpoint doesn't exist, PUT defaults
+                await http('PUT', pth('settings'), DEFAULTS);
+              }
+
+              settings = JSON.parse(JSON.stringify(DEFAULTS));
+              settingsToForm();
+              $('notifEmail').classList.remove('bad');
+
+              // Reset theme to system preference
+              const prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+              applyTheme(prefersDark ? 'dark' : 'light');
+              try { localStorage.removeItem(THEME); } catch (e) {}
+
+              touchLastSaved();
+              toast('All settings reset to defaults.');
+            } catch (err) {
+              toast(err.message, 'error');
+            } finally {
+              busyBtn(btn, false);
+            }
+          }
+        );
+      });
+
+      /* ============================================================
+         DELETE ALL INVENTORY — real API with double confirmation
+         ============================================================ */
+      $('deleteAll').addEventListener('click', () => {
+        ask(
+          'Delete all inventory items?',
+          'Every product in your inventory will be permanently removed. Your movement history and settings will be kept.',
+          'Continue',
+          () => {
+            ask(
+              'Are you absolutely sure?',
+              'This will wipe ALL stock items and cannot be undone. If you have not exported your data yet, cancel now.',
+              'Yes, delete everything',
+              async () => {
+                const btn = $('deleteAll');
+                busyBtn(btn, true, 'Deleting…');
+                try {
+                  // Preferred: single bulk endpoint
+                  try {
+                    await http('DELETE', pth('items'));
+                  } catch (bulkErr) {
+                    // Fallback: delete one by one
+                    const res = await http('GET', pth('items'));
+                    const list = Array.isArray(res) ? res : (res && res.items) || [];
+                    if (!list.length) {
+                      toast('Inventory is already empty.');
+                      return;
+                    }
+                    for (const item of list) {
+                      await http('DELETE', pth('item', item.id));
+                    }
+                  }
+                  toast('All inventory items deleted.', 'error');
+                } catch (err) {
+                  toast(err.message, 'error');
+                } finally {
+                  busyBtn(btn, false);
+                }
+              }
+            );
+          }
+        );
+      });
+
+      /* ============================================================
+         INIT
+         ============================================================ */
+      (async function init() {
+        setPill();
+        await loadSettings();
+      })();
+
+    })();
+  </script>
+</body>
+</html>
