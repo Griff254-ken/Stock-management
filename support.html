@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f2a36">
-  <title>Golden Grain · Support</title>
+  <meta name="description" content="Contact Golden Grain support — send a message, browse FAQs, or reach us directly.">
+  <title>Support · Golden Grain</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%A3%3C/text%3E%3C/svg%3E">
 
@@ -14,15 +15,14 @@
         const root = document.documentElement;
         const saved = localStorage.getItem('goldenGrainTheme');
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const theme = saved || (prefersDark ? 'dark' : 'light');
-        root.setAttribute('data-theme', theme);
+        root.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
       } catch (e) {}
     })();
   </script>
 
   <style>
     /* ============================================================
-       DESIGN TOKENS — aligned with Golden Grain inventory page
+       DESIGN TOKENS — same as inventory / analytics / settings / dashboard
        ============================================================ */
     :root {
       --bg: #f6f1e7;
@@ -74,7 +74,7 @@
     }
 
     /* ============================================================
-       GLOBAL RESET & BASE
+       GLOBAL RESET
        ============================================================ */
     * {
       margin: 0;
@@ -106,12 +106,13 @@
 
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
     :focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; border-radius: 6px; }
     .hide { display: none !important; }
     ::selection { background: rgba(212, 140, 59, .25); }
 
     /* ============================================================
-       NAVIGATION — identical to inventory page
+       NAVIGATION
        ============================================================ */
     .nav {
       position: fixed;
@@ -257,6 +258,7 @@
     }
 
     .pill.live { color: var(--ok); background: var(--okbg); border-color: transparent; }
+    .pill.off { color: var(--dg); background: var(--dgbg); border-color: transparent; }
 
     @media (max-width: 700px) {
       .brand { flex: 1 1 auto; }
@@ -412,6 +414,8 @@
       color: var(--tx3);
     }
 
+    .hint.err { color: var(--dg); }
+
     .btn-send {
       width: 100%;
       display: flex;
@@ -436,8 +440,8 @@
       color: #20150a;
     }
 
-    .btn-send:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(22, 32, 43, .28); }
-    .btn-send:active { transform: scale(.97); }
+    .btn-send:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(22, 32, 43, .28); }
+    .btn-send:active:not(:disabled) { transform: scale(.97); }
     .btn-send:disabled { opacity: .55; cursor: not-allowed; transform: none; }
     .btn-send i { color: var(--ac); }
     :root[data-theme="dark"] .btn-send i { color: #20150a; }
@@ -604,12 +608,22 @@
       }
       .toast.show { transform: none; }
     }
+
+    /* ============================================================
+       UTILITY
+       ============================================================ */
+    .fa-spin { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
 
   <!-- ============================================================
-       BOTTOM / SIDE NAVIGATION
+       NAVIGATION
        ============================================================ -->
   <nav class="nav" aria-label="Main navigation">
     <a href="dashboard.html"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>Dashboard</span></a>
@@ -620,26 +634,24 @@
   </nav>
 
   <!-- ============================================================
-       MAIN CONTENT
+       MAIN
        ============================================================ -->
   <main class="main">
 
-    <!-- HEADER -->
     <header class="top">
       <div class="brand">
         <i class="fas fa-wheat-awn" aria-hidden="true"></i>
         <div>
           <h1>Golden Grain</h1>
-          <small>Stock management · Eldoret</small>
+          <small>Support · Eldoret</small>
         </div>
       </div>
-      <span class="pill live"><i class="fas fa-headset" aria-hidden="true"></i><span>Support</span></span>
+      <span class="pill" id="connectionPill" aria-live="polite"></span>
       <button class="ib" id="themeToggle" aria-label="Switch light or dark mode">
         <i class="fas fa-moon" aria-hidden="true"></i>
       </button>
     </header>
 
-    <!-- HERO -->
     <section class="support-hero">
       <div class="hero-icon"><i class="fas fa-circle-question" aria-hidden="true"></i></div>
       <h2>How can we help?</h2>
@@ -649,7 +661,6 @@
       </p>
     </section>
 
-    <!-- FORM + CONTACT GRID -->
     <div class="support-grid">
 
       <!-- MESSAGE FORM -->
@@ -663,27 +674,28 @@
             <div class="form-grid">
               <div class="form-group">
                 <label for="sName">Your name <span class="req">*</span></label>
-                <input id="sName" type="text" placeholder="e.g. John Kamau" autocomplete="name">
+                <input id="sName" type="text" placeholder="e.g. John Kamau" autocomplete="name" maxlength="120">
               </div>
               <div class="form-group">
                 <label for="sEmail">Email address <span class="req">*</span></label>
-                <input id="sEmail" type="email" placeholder="you@example.com" autocomplete="email">
+                <input id="sEmail" type="email" placeholder="you@example.com" autocomplete="email" maxlength="200">
               </div>
               <div class="form-group full">
                 <label for="sSubject">Subject <span class="req">*</span></label>
                 <select id="sSubject">
                   <option value="">Choose a topic</option>
-                  <option>Order question</option>
-                  <option>Stock / inventory issue</option>
-                  <option>Delivery or pickup</option>
-                  <option>Billing or payment</option>
-                  <option>Product feedback</option>
-                  <option>Other</option>
+                  <option value="order">Order question</option>
+                  <option value="stock">Stock / inventory issue</option>
+                  <option value="delivery">Delivery or pickup</option>
+                  <option value="billing">Billing or payment</option>
+                  <option value="feedback">Product feedback</option>
+                  <option value="other">Other</option>
                 </select>
               </div>
               <div class="form-group full">
                 <label for="sMessage">Message <span class="req">*</span></label>
-                <textarea id="sMessage" placeholder="Tell us what’s going on…"></textarea>
+                <textarea id="sMessage" placeholder="Tell us what’s going on…" maxlength="4000"></textarea>
+                <span class="hint" id="msgHint">Minimum 10 characters.</span>
               </div>
             </div>
             <button type="submit" class="btn-send" id="sBtn">
@@ -752,7 +764,7 @@
       <h2><i class="fas fa-circle-info" aria-hidden="true"></i> Frequently asked questions</h2>
 
       <div class="faq-item">
-        <div class="faq-question">
+        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">
           <span>How do I check my stock levels?</span>
           <i class="fas fa-plus" aria-hidden="true"></i>
         </div>
@@ -764,7 +776,7 @@
       </div>
 
       <div class="faq-item">
-        <div class="faq-question">
+        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">
           <span>How do I receive or issue stock?</span>
           <i class="fas fa-plus" aria-hidden="true"></i>
         </div>
@@ -776,7 +788,7 @@
       </div>
 
       <div class="faq-item">
-        <div class="faq-question">
+        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">
           <span>Can I get a printed receipt for an issue?</span>
           <i class="fas fa-plus" aria-hidden="true"></i>
         </div>
@@ -787,7 +799,7 @@
       </div>
 
       <div class="faq-item">
-        <div class="faq-question">
+        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">
           <span>How do I export my stock to Excel or CSV?</span>
           <i class="fas fa-plus" aria-hidden="true"></i>
         </div>
@@ -798,7 +810,7 @@
       </div>
 
       <div class="faq-item">
-        <div class="faq-question">
+        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">
           <span>What does “low stock” mean?</span>
           <i class="fas fa-plus" aria-hidden="true"></i>
         </div>
@@ -810,7 +822,7 @@
       </div>
 
       <div class="faq-item">
-        <div class="faq-question">
+        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">
           <span>I’m getting an error. What should I do?</span>
           <i class="fas fa-plus" aria-hidden="true"></i>
         </div>
@@ -826,9 +838,6 @@
 
   </main>
 
-  <!-- ============================================================
-       TOAST
-       ============================================================ -->
   <div class="toast" id="toast" role="status" aria-live="polite">
     <i class="fas fa-check-circle" id="toastIcon" aria-hidden="true"></i>
     <span id="toastMsg"></span>
@@ -838,27 +847,99 @@
     (function () {
       'use strict';
 
-      const $ = id => document.getElementById(id);
-      const root = document.documentElement;
+      /* ============================================================
+         CONFIG — aligned with the rest of the app
+         ============================================================ */
+      const CONFIG = {
+        API_BASE: '',
+        TOKEN_KEY: 'goldenGrainToken',
+        CREDENTIALS: 'same-origin',
+        TIMEOUT_MS: 15000,
+        PATHS: {
+          support: '/api/support/messages'
+        }
+      };
 
-      /* ---------- THEME ---------- */
-      function applyTheme(t) {
-        root.setAttribute('data-theme', t);
-        $('themeToggle').innerHTML = '<i class="fas ' + (t === 'dark' ? 'fa-sun' : 'fa-moon') + '"></i>';
+      const THEME_KEY = 'goldenGrainTheme';
+      const GENERIC = 'We couldn’t send your message right now. Please try again in a moment.';
+      const OFFLINE = 'You appear to be offline. Please check your internet connection.';
+
+      const $ = id => document.getElementById(id);
+
+      /* ============================================================
+         HTTP CLIENT — same pattern as inventory / analytics / settings
+         ============================================================ */
+      async function http(method, url, body) {
+        const headers = { Accept: 'application/json' };
+        let token = null;
+        try { token = localStorage.getItem(CONFIG.TOKEN_KEY); } catch (e) {}
+        if (token) headers.Authorization = 'Bearer ' + token;
+        if (body) headers['Content-Type'] = 'application/json';
+
+        if (navigator.onLine === false) throw fail(OFFLINE, 'Browser reports offline: ' + method + ' ' + url);
+
+        const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tm = ctl ? setTimeout(() => ctl.abort(), CONFIG.TIMEOUT_MS) : null;
+
+        let res;
+        try {
+          res = await fetch(url, {
+            method,
+            headers,
+            body: body ? JSON.stringify(body) : undefined,
+            credentials: CONFIG.CREDENTIALS,
+            signal: ctl ? ctl.signal : undefined
+          });
+        } catch (e) {
+          throw fail(GENERIC, 'Request failed or timed out: ' + method + ' ' + url + ' (' + (e && e.message) + ')');
+        } finally {
+          if (tm) clearTimeout(tm);
+        }
+
+        if (res.status === 401) throw fail('Your session has expired. Please sign in again.', '401 from ' + url);
+
+        let json = null, txt = '';
+        try { txt = await res.text(); json = txt ? JSON.parse(txt) : null; } catch (e) { json = null; }
+
+        if (!res.ok) {
+          const m = json && (json.message || json.error);
+          if (res.status >= 400 && res.status < 500 && typeof m === 'string' && m) throw fail(m);
+          throw fail(GENERIC, 'HTTP ' + res.status + ' from ' + method + ' ' + url + ': ' + txt.slice(0, 300));
+        }
+        return json;
       }
 
-      let saved = null;
-      try { saved = localStorage.getItem('goldenGrainTheme'); } catch (e) {}
+      function fail(msg, dev) {
+        if (dev) console.error('[GoldenGrain Support]', dev);
+        return new Error(msg);
+      }
+
+      const url = key => CONFIG.API_BASE.replace(/\/$/, '') + CONFIG.PATHS[key];
+
+      /* ============================================================
+         THEME
+         ============================================================ */
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        $('themeToggle').innerHTML = '<i class="fas ' + (t === 'dark' ? 'fa-sun' : 'fa-moon') + '"></i>';
+        const meta = document.querySelector('meta[name=theme-color]');
+        if (meta) meta.content = t === 'dark' ? '#100d09' : '#1f2a36';
+      }
+
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
       const prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-      applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+      applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
 
       $('themeToggle').addEventListener('click', () => {
-        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         applyTheme(next);
-        try { localStorage.setItem('goldenGrainTheme', next); } catch (e) {}
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
       });
 
-      /* ---------- TOAST ---------- */
+      /* ============================================================
+         TOAST
+         ============================================================ */
       let toastTimer = null;
       function toast(msg, type) {
         clearTimeout(toastTimer);
@@ -869,31 +950,100 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
       }
 
-      /* ---------- FORM VALIDATION & SUBMISSION ---------- */
+      /* ============================================================
+         CONNECTION PILL
+         ============================================================ */
+      function refreshPill() {
+        const p = $('connectionPill');
+        if (navigator.onLine === false) {
+          p.className = 'pill off';
+          p.innerHTML = '<i class="fas fa-wifi"></i><span>Offline</span>';
+        } else {
+          p.className = 'pill live';
+          p.innerHTML = '<i class="fas fa-headset"></i><span>Support</span>';
+        }
+      }
+      refreshPill();
+      window.addEventListener('online', refreshPill);
+      window.addEventListener('offline', refreshPill);
+
+      /* ============================================================
+         FORM VALIDATION & SUBMISSION
+         ============================================================ */
       const form = $('supportForm');
       const fields = {
-        name: $('sName'),
-        email: $('sEmail'),
+        name:    $('sName'),
+        email:   $('sEmail'),
         subject: $('sSubject'),
         message: $('sMessage')
       };
       const submitBtn = $('sBtn');
+      const msgHint = $('msgHint');
+      const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
       function clearFieldErrors() {
         Object.values(fields).forEach(f => f.classList.remove('bad'));
+        msgHint.textContent = 'Minimum 10 characters.';
+        msgHint.className = 'hint';
       }
 
       function validate() {
         clearFieldErrors();
         let ok = true;
 
-        if (!fields.name.value.trim()) { fields.name.classList.add('bad'); ok = false; }
-        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRe.test(fields.email.value.trim())) { fields.email.classList.add('bad'); ok = false; }
-        if (!fields.subject.value) { fields.subject.classList.add('bad'); ok = false; }
-        if (fields.message.value.trim().length < 10) { fields.message.classList.add('bad'); ok = false; }
-
+        if (!fields.name.value.trim()) {
+          fields.name.classList.add('bad');
+          ok = false;
+        }
+        if (!emailRe.test(fields.email.value.trim())) {
+          fields.email.classList.add('bad');
+          ok = false;
+        }
+        if (!fields.subject.value) {
+          fields.subject.classList.add('bad');
+          ok = false;
+        }
+        const msg = fields.message.value.trim();
+        if (msg.length < 10) {
+          fields.message.classList.add('bad');
+          msgHint.textContent = 'Please provide at least 10 characters.';
+          msgHint.className = 'hint err';
+          ok = false;
+        }
         return ok;
+      }
+
+      // Live counter for message field
+      fields.message.addEventListener('input', () => {
+        const len = fields.message.value.trim().length;
+        if (len === 0) {
+          msgHint.textContent = 'Minimum 10 characters.';
+          msgHint.className = 'hint';
+        } else if (len < 10) {
+          msgHint.textContent = (10 - len) + ' more character' + (10 - len === 1 ? '' : 's') + ' needed.';
+          msgHint.className = 'hint err';
+        } else {
+          msgHint.textContent = len + ' characters.';
+          msgHint.className = 'hint';
+        }
+        fields.message.classList.remove('bad');
+      });
+
+      // Clear "bad" on any input
+      Object.values(fields).forEach(f => {
+        f.addEventListener('input', () => f.classList.remove('bad'));
+        f.addEventListener('change', () => f.classList.remove('bad'));
+      });
+
+      function busyBtn(btn, on, label) {
+        if (on) {
+          btn._h = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> ' + (label || 'Sending…');
+        } else {
+          btn.disabled = false;
+          if (btn._h) btn.innerHTML = btn._h;
+        }
       }
 
       form.addEventListener('submit', async (e) => {
@@ -901,57 +1051,64 @@
 
         if (!validate()) {
           toast('Please check the highlighted fields.', 'error');
+          const firstBad = form.querySelector('.bad');
+          if (firstBad) firstBad.focus();
           return;
         }
 
-        submitBtn.disabled = true;
-        const original = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i><span>Sending…</span>';
+        const payload = {
+          name: fields.name.value.trim(),
+          email: fields.email.value.trim(),
+          subject: fields.subject.value,
+          message: fields.message.value.trim(),
+          submittedAt: new Date().toISOString(),
+          userAgent: navigator.userAgent
+        };
 
-        // Simulate a short network request
-        await new Promise(r => setTimeout(r, 900));
+        busyBtn(submitBtn, true, 'Sending…');
 
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = original;
-
-        toast('Thanks! Your message has been sent — we’ll be in touch soon.');
-        form.reset();
-        clearFieldErrors();
+        try {
+          await http('POST', url('support'), payload);
+          toast('Thanks! Your message has been sent — we’ll be in touch soon.');
+          form.reset();
+          clearFieldErrors();
+        } catch (err) {
+          toast(err.message || GENERIC, 'error');
+        } finally {
+          busyBtn(submitBtn, false);
+        }
       });
 
-      /* ---------- FAQ ACCORDION ---------- */
+      /* ============================================================
+         FAQ ACCORDION
+         ============================================================ */
       document.querySelectorAll('.faq-item').forEach(item => {
         const q = item.querySelector('.faq-question');
-        q.addEventListener('click', () => {
+        const icon = q.querySelector('i');
+
+        function toggle() {
           const isOpen = item.classList.contains('open');
-          // Close other open items for a cleaner experience
-          document.querySelectorAll('.faq-item.open').forEach(o => {
-            if (o !== item) {
-              o.classList.remove('open');
-              const ic = o.querySelector('.faq-question i');
+          document.querySelectorAll('.faq-item.open').forEach(other => {
+            if (other !== item) {
+              other.classList.remove('open');
+              other.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+              const ic = other.querySelector('.faq-question i');
               if (ic) ic.className = 'fas fa-plus';
             }
           });
           item.classList.toggle('open', !isOpen);
-          const icon = q.querySelector('i');
-          if (icon) icon.className = 'fas ' + (item.classList.contains('open') ? 'fa-xmark' : 'fa-plus');
+          q.setAttribute('aria-expanded', String(!isOpen));
+          if (icon) icon.className = 'fas ' + (!isOpen ? 'fa-xmark' : 'fa-plus');
+        }
+
+        q.addEventListener('click', toggle);
+        q.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
         });
       });
-
-      /* ---------- LIVE PILL (online / offline) ---------- */
-      const pill = document.querySelector('.pill');
-      function refreshPill() {
-        if (navigator.onLine === false) {
-          pill.className = 'pill';
-          pill.innerHTML = '<i class="fas fa-wifi"></i><span>Offline</span>';
-        } else {
-          pill.className = 'pill live';
-          pill.innerHTML = '<i class="fas fa-headset"></i><span>Support</span>';
-        }
-      }
-      window.addEventListener('online', refreshPill);
-      window.addEventListener('offline', refreshPill);
-      refreshPill();
 
     })();
   </script>
