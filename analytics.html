@@ -1,1 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a36">
+<meta name="description" content="Golden Grain inventory analytics and stock insights.">
+<title>Golden Grain · Analytics</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%A3%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<style>
+:root{--bg:#fbf7f1;--sf:#fff;--sf2:#fefbf7;--sf3:#f7f1e8;--tx:#2a1f14;--tx2:#6d5a44;--tx3:#a5907a;--ln:#efe6d9;--ln2:#e2d6c6;--ac:#d48c3b;--ac2:#b06f1f;--acbg:#fdf3e3;--ok:#2e7d4f;--okbg:#e7f5ec;--wn:#c47a1e;--wnbg:#fdf2e3;--dg:#b94a4a;--dgbg:#fdeeee;--nav:#1f2a36;--sh:0 8px 24px rgba(100,70,30,.08);--sh3:0 20px 48px rgba(80,55,20,.18);--nh:64px;color-scheme:light}
+:root[data-theme=dark]{--bg:#14110d;--sf:#1e1a15;--sf2:#252019;--sf3:#2b251d;--tx:#f3eadc;--tx2:#c3b29b;--tx3:#8a7a66;--ln:#322b22;--ln2:#40372b;--acbg:#3a2c18;--ok:#5cc98a;--okbg:#17301f;--wn:#f0a64c;--wnbg:#3a2a12;--dg:#ef8080;--dgbg:#3b1d1d;--sh:0 8px 24px rgba(0,0,0,.4);color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--nh) + env(safe-area-inset-bottom,0px) + 32px)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}:focus-visible{outline:2px solid var(--ac);outline-offset:3px}.hide{display:none!important}
+.nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nh) + env(safe-area-inset-bottom,0px));padding:0 max(6px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-right,0px));background:var(--nav);display:flex;z-index:900;box-shadow:0 -4px 20px rgba(0,0,0,.18)}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#b8c9db;text-decoration:none;font-size:.68rem;font-weight:500;border-radius:12px;margin:6px 2px;transition:background .15s;min-width:0}.nav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav a i{font-size:1.2rem}.nav a:hover{background:rgba(255,255,255,.07);color:#fff}.nav a.on{color:var(--ac);background:rgba(212,140,59,.14)}
+@media(min-width:1000px){body{padding:0 0 40px 92px}.nav{top:0;right:auto;bottom:0;width:92px;height:auto;flex-direction:column;justify-content:flex-start;padding:20px 8px;box-shadow:4px 0 20px rgba(0,0,0,.12)}.nav a{flex:0 0 auto;padding:12px 0;margin:2px 0}}
+@media(max-height:480px) and (max-width:999px){:root{--nh:54px}.nav a span{display:none}body{padding-bottom:calc(var(--nh) + env(safe-area-inset-bottom,0px) + 24px)}}
+.main{max-width:1440px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px;flex:1 1 220px;min-width:0}.brand>i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:1.25rem;box-shadow:0 6px 14px rgba(176,111,31,.3)}.brand h1{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}.brand small{display:block;color:var(--tx2);font-size:.82rem;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:40px;background:var(--sf);border:1px solid var(--ln2);font-size:.78rem;font-weight:600;color:var(--tx2);white-space:nowrap}.pill.live{color:var(--ok);background:var(--okbg);border-color:transparent}.pill.off{color:var(--dg);background:var(--dgbg);border-color:transparent}.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--ln2);background:var(--sf);color:var(--tx2);display:inline-grid;place-items:center;flex-shrink:0;transition:.12s}.ib:hover{border-color:var(--ac);color:var(--ac2);background:var(--acbg)}
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border-radius:16px;background:var(--dgbg);color:var(--dg);font-weight:600;font-size:.9rem}.banner span{flex:1;min-width:180px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:40px;font-size:.9rem;font-weight:600;border:1px solid transparent;white-space:nowrap;transition:.12s}.btn:active{transform:scale(.97)}.btn-p{background:var(--nav);color:#f5ecdf}.btn-p i{color:var(--ac)}:root[data-theme=dark] .btn-p{background:var(--ac);color:#1f2a36}:root[data-theme=dark] .btn-p i{color:#1f2a36}.btn-o{background:var(--sf);border-color:var(--ln2)}.btn-o:hover{border-color:var(--ac);background:var(--sf2)}.sel{min-height:44px;background:var(--sf);border:1px solid var(--ln2);border-radius:40px;padding:0 14px;font-size:.88rem;outline:0;max-width:100%}.sel:focus{border-color:var(--ac)}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 18px}.intro h2{font-size:clamp(1.35rem,3vw,1.8rem);letter-spacing:-.035em;font-weight:800}.intro p{color:var(--tx2);font-size:.9rem;margin-top:5px}.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.controls .sel{min-width:130px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}.stat{min-width:0;display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px 15px;box-shadow:var(--sh)}.stat>i{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;background:var(--acbg);color:var(--ac2)}.stat.wn>i{background:var(--wnbg);color:var(--wn)}.stat.dg>i{background:var(--dgbg);color:var(--dg)}.stat b{display:block;font-size:clamp(1rem,2vw,1.3rem);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat span{font-size:.74rem;color:var(--tx2);white-space:nowrap}
+@media(min-width:760px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1180px){.stats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px;margin-bottom:16px}.card{background:var(--sf);border:1px solid var(--ln);border-radius:22px;box-shadow:var(--sh);overflow:hidden;min-width:0}.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px 10px}.card-head h3{font-size:1rem;font-weight:800;letter-spacing:-.01em}.card-head p{font-size:.78rem;color:var(--tx2);margin-top:4px;line-height:1.4}.card-head .mini{color:var(--tx3);font-size:.74rem;white-space:nowrap}.chart-wrap{height:310px;padding:12px 18px 20px;position:relative}.pie-wrap{height:270px;padding:8px 20px 16px;position:relative}.chart-wrap canvas,.pie-wrap canvas{width:100%!important;height:100%!important}.legend{display:flex;flex-wrap:wrap;gap:12px;padding:0 22px 20px;color:var(--tx2);font-size:.76rem}.legend span{display:inline-flex;align-items:center;gap:7px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
+.lower{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:16px}.segment-body{padding:18px 22px 22px}.segment-labels{display:flex;justify-content:space-between;gap:12px;font-size:.76rem;color:var(--tx2);margin-bottom:10px}.segmented{display:flex;height:26px;width:100%;border-radius:9px;overflow:hidden;background:var(--sf3);border:1px solid var(--ln);gap:3px}.segment{min-width:0;transition:flex-basis .35s ease}.segment.in{background:var(--ok)}.segment.low{background:var(--wn)}.segment.out{background:var(--dg)}.segment-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.key{display:flex;align-items:flex-start;gap:9px;min-width:0}.key .dot{margin-top:5px}.key b{display:block;font-size:1rem;font-weight:800}.key small{display:block;color:var(--tx2);font-size:.72rem;margin-top:2px}.category-list{display:flex;flex-direction:column;gap:13px;padding:18px 22px 22px}.cat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.cat-name{display:flex;align-items:center;gap:9px;min-width:0;font-size:.85rem;font-weight:650}.cat-name span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cat-val{font-size:.8rem;color:var(--tx2);font-variant-numeric:tabular-nums}.cat-track{grid-column:1/-1;height:7px;border-radius:10px;background:var(--sf3);overflow:hidden}.cat-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .35s ease}
+.note{margin-top:16px;padding:14px 16px;border-radius:15px;background:var(--sf3);border:1px solid var(--ln);color:var(--tx2);font-size:.82rem;line-height:1.55}.note strong{color:var(--tx)}.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 4px 0;color:var(--tx3);font-size:.76rem}.empty-chart{position:absolute;inset:15px 18px 20px;display:grid;place-items:center;text-align:center;color:var(--tx3);pointer-events:none}.empty-chart i{font-size:1.7rem;margin-bottom:8px;color:var(--ln2)}.empty-chart b{display:block;color:var(--tx2);font-size:.9rem}.empty-chart span{display:block;font-size:.78rem;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:calc(var(--nh) + env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,24px);opacity:0;visibility:hidden;background:var(--nav);color:#f5ecdf;padding:13px 18px;border-radius:16px;border-left:4px solid var(--ac);display:flex;align-items:center;gap:11px;font-size:.88rem;font-weight:500;box-shadow:var(--sh3);transition:.25s;z-index:2000;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}.toast i{color:var(--ac);flex-shrink:0}.toast.error{border-left-color:var(--dg)}.toast.error i{color:var(--dg)}@media(min-width:1000px){.toast{bottom:24px;left:auto;right:24px;transform:translateY(24px);max-width:420px}.toast.show{transform:none}}
+@media(max-width:900px){.grid,.lower{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.main{padding-top:calc(14px + env(safe-area-inset-top,0px))}.brand{flex:1 1 auto}.brand h1{font-size:1.25rem}.top{margin-bottom:18px}.pill span{display:none}.pill{padding:0;width:38px;justify-content:center}.intro{align-items:stretch}.controls{width:100%}.controls .sel{flex:1;min-width:0}.controls .btn{flex:1}.stat{padding:12px;gap:9px}.stat>i{width:36px;height:36px;border-radius:11px}.chart-wrap{height:280px;padding:10px 12px 16px}.pie-wrap{height:250px;padding:8px 12px 14px}.card-head{padding:18px 16px 8px}.legend{padding:0 16px 18px}.segment-body,.category-list{padding-left:16px;padding-right:16px}.segment-key{gap:7px}.key{gap:6px}.key b{font-size:.9rem}.key small{font-size:.68rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body{background:#fff!important;padding:0!important}.nav,.controls,.ib,.toast,.banner{display:none!important}.main{max-width:none;padding:0}.card,.stat{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Main navigation">
+  <a href="dashboard.html"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>Dashboard</span></a>
+  <a href="inventory.html"><i class="fas fa-boxes-stacked" aria-hidden="true"></i><span>Inventory</span></a>
+  <a href="analytics.html" class="on" aria-current="page"><i class="fas fa-chart-line" aria-hidden="true"></i><span>Analytics</span></a>
+  <a href="settings.html"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+  <a href="support.html"><i class="fas fa-circle-question" aria-hidden="true"></i><span>Support</span></a>
+</nav>
+<main class="main">
+  <header class="top">
+    <div class="brand"><i class="fas fa-wheat-awn" aria-hidden="true"></i><div><h1>Golden Grain</h1><small>Stock management · Eldoret</small></div></div>
+    <span class="pill" id="connectionPill" aria-live="polite"><i class="fas fa-rotate" aria-hidden="true"></i><span>Connecting</span></span>
+    <button class="ib" id="themeToggle" type="button" aria-label="Switch light or dark mode" title="Switch theme"><i class="fas fa-moon" aria-hidden="true"></i></button>
+  </header>
+  <div class="banner hide" id="errorBanner" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span id="errorText">Analytics could not be loaded.</span><button class="btn btn-o" id="retryBtn" type="button"><i class="fas fa-rotate-right" aria-hidden="true"></i> Try again</button></div>
+  <section class="intro">
+    <div><h2>Inventory analytics</h2><p>Understand stock levels, movement trends and category distribution.</p></div>
+    <div class="controls"><select class="sel" id="periodSelect" aria-label="Movement chart period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button class="btn btn-o" id="refreshBtn" type="button"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Refresh</button></div>
+  </section>
+  <section class="stats" aria-label="Inventory analytics summary">
+    <article class="stat"><i class="fas fa-cubes" aria-hidden="true"></i><div><b id="totalItems">—</b><span>Items tracked</span></div></article>
+    <article class="stat"><i class="fas fa-warehouse" aria-hidden="true"></i><div><b id="totalUnits">—</b><span>Total units</span></div></article>
+    <article class="stat"><i class="fas fa-coins" aria-hidden="true"></i><div><b id="stockValue">—</b><span>Stock value</span></div></article>
+    <article class="stat wn"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><div><b id="lowItems">—</b><span>Low stock</span></div></article>
+    <article class="stat dg"><i class="fas fa-ban" aria-hidden="true"></i><div><b id="outItems">—</b><span>Out of stock</span></div></article>
+  </section>
+  <section class="grid" aria-label="Inventory charts">
+    <article class="card">
+      <div class="card-head"><div><h3>Stock movement trend</h3><p>Daily received and issued quantities</p></div><span class="mini" id="trendPeriod">Last 30 days</span></div>
+      <div class="chart-wrap"><canvas id="movementChart" role="img" aria-label="Line chart showing daily stock received and issued"></canvas><div class="empty-chart" id="movementEmpty"><div><i class="fas fa-chart-line" aria-hidden="true"></i><b>Waiting for movement data</b><span>Recorded stock movements will appear here.</span></div></div></div>
+      <div class="legend"><span><i class="dot" style="background:#2e7d4f"></i>Received</span><span><i class="dot" style="background:#d48c3b"></i>Issued</span></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h3>Stock value by category</h3><p>Share of total inventory value</p></div></div>
+      <div class="pie-wrap"><canvas id="categoryChart" role="img" aria-label="Pie chart showing stock value by category"></canvas><div class="empty-chart" id="categoryEmpty"><div><i class="fas fa-chart-pie" aria-hidden="true"></i><b>No category data yet</b><span>Inventory categories will be shown here.</span></div></div></div>
+      <div class="legend" id="categoryLegend"></div>
+    </article>
+  </section>
+  <section class="lower">
+    <article class="card">
+      <div class="card-head"><div><h3>Stock health</h3><p>Inventory split by availability status</p></div></div>
+      <div class="segment-body">
+        <div class="segment-labels"><span>Item distribution</span><span id="healthTotal">0 items</span></div>
+        <div class="segmented" role="img" aria-label="Divided rectangle representing in-stock, low-stock and out-of-stock items"><div class="segment in" id="segmentIn" style="flex:0"></div><div class="segment low" id="segmentLow" style="flex:0"></div><div class="segment out" id="segmentOut" style="flex:0"></div></div>
+        <div class="segment-key">
+          <div class="key"><i class="dot" style="background:var(--ok)"></i><div><b id="healthIn">0</b><small>In stock</small></div></div>
+          <div class="key"><i class="dot" style="background:var(--wn)"></i><div><b id="healthLow">0</b><small>Low stock</small></div></div>
+          <div class="key"><i class="dot" style="background:var(--dg)"></i><div><b id="healthOut">0</b><small>Out of stock</small></div></div>
+        </div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h3>Category breakdown</h3><p>Top categories by stock value</p></div></div>
+      <div class="category-list" id="categoryBreakdown"><div class="note">Category breakdown will appear after inventory loads.</div></div>
+    </article>
+  </section>
+  <div class="note"><strong>Analytics note:</strong> Figures are calculated from the inventory and movement records returned by your server. Movement trend reflects recorded transactions only; it does not invent historical values when no movement data is available.</div>
+  <footer class="foot"><span id="lastUpdated">Waiting for server data…</span><span>Golden Grain · Analytics</span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"><i class="fas fa-circle-check" id="toastIcon" aria-hidden="true"></i><span id="toastMessage"></span></div>
+<script>
+(function(){
+'use strict';
+/* ================================================================
+   BACKEND CONNECTION — configure this section for your API.
+   Same-origin deployment: keep API_BASE as ''.
+   If your API is hosted elsewhere, set API_BASE to its origin.
+
+   Expected endpoints (same contract as the inventory page):
+   GET /api/inventory          -> { items: [ { id|_id, name, sku,
+      category, quantity, unit, price, threshold, ... } ]
+   GET /api/inventory/movements -> { movements: [ { createdAt,
+      itemName, sku, type:'in'|'out', quantity, balanceAfter,
+      unit, note, customer } ] }
+
+   This page is server-first: no sample/demo inventory is shown and
+   no data is saved locally. Chart state is derived from server data.
+   ================================================================ */
+var CONFIG={
+  API_BASE:'',
+  TOKEN_KEY:'goldenGrainToken',
+  CREDENTIALS:'same-origin',
+  TIMEOUT_MS:15000,
+  PATHS:{items:'/api/inventory',history:'/api/inventory/movements'}
+};
+var THEME_KEY='goldenGrainTheme';
+var items=[],movements=[],loaded=false,loading=false,lastSync=0;
+var $=function(id){return document.getElementById(id)};
+var number=function(v){var n=Number(v);return Number.isFinite(n)?n:0};
+var safeText=function(v){return String(v==null?'':v)};
+var formatNumber=function(v){return new Intl.NumberFormat('en-KE',{maximumFractionDigits:2}).format(number(v))};
+var formatMoney=function(v){return 'Ksh '+new Intl.NumberFormat('en-KE',{minimumFractionDigits:0,maximumFractionDigits:2}).format(number(v))};
+var escapeHtml=function(s){return safeText(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var path=function(key){return CONFIG.API_BASE.replace(/\/$/,'')+CONFIG.PATHS[key]};
+function devError(message){console.error('[GoldenGrain Analytics]',message)}
+function appError(message,detail){if(detail)devError(detail);var e=new Error(message);e.userMessage=message;return e}
+async function request(url){
+  var headers={Accept:'application/json'},token=null;
+  try{token=localStorage.getItem(CONFIG.TOKEN_KEY)}catch(e){}
+  if(token)headers.Authorization='Bearer '+token;
+  if(navigator.onLine===false)throw appError('You appear to be offline. Please check your internet connection.','Browser reports offline: GET '+url);
+  var controller=typeof AbortController!=='undefined'?new AbortController():null;
+  var timer=controller?setTimeout(function(){controller.abort()},CONFIG.TIMEOUT_MS):null,response;
+  try{response=await fetch(url,{method:'GET',headers:headers,credentials:CONFIG.CREDENTIALS,signal:controller?controller.signal:undefined})}
+  catch(e){throw appError('We couldn’t load analytics right now. Please try again in a moment.','Request failed or timed out: '+url+' ('+(e&&e.message)+')')}
+  finally{if(timer)clearTimeout(timer)}
+  if(response.status===401)throw appError('Your session has expired. Please sign in again.','401 from '+url);
+  var json=null,raw='';try{raw=await response.text();json=raw?JSON.parse(raw):null}catch(e){json=null}
+  if(!response.ok){var message=json&&(json.message||json.error);if(response.status>=400&&response.status<500&&typeof message==='string'&&message)throw appError(message);throw appError('We couldn’t load analytics right now. Please try again in a moment.','HTTP '+response.status+' from '+url+': '+raw.slice(0,250))}
+  return json;
+}
+function toast(message,error){var node=$('toast');$('toastMessage').textContent=message;$('toastIcon').className=error?'fas fa-circle-exclamation':'fas fa-circle-check';node.classList.toggle('error',!!error);node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(function(){node.classList.remove('show')},3600)}
+function setConnection(state){var p=$('connectionPill');p.className='pill'+(state==='live'?' live':state==='off'?' off':'');var icon=state==='live'?'fa-cloud-check':state==='off'?'fa-wifi':'fa-rotate';var label=state==='live'?'Up to date':state==='off'?'Offline':loading?'Syncing':'Not synced';p.innerHTML='<i class="fas '+icon+'" aria-hidden="true"></i><span>'+label+'</span>'}
+function showError(message){$('errorText').textContent=message;$('errorBanner').classList.remove('hide')}
+function clearError(){$('errorBanner').classList.add('hide')}
+function normalizeItem(item){item=item||{};return {id:item.id||item._id,name:safeText(item.name),sku:safeText(item.sku),category:safeText(item.category||'Other'),quantity:Math.max(0,number(item.quantity)),unit:safeText(item.unit||'units'),price:Math.max(0,number(item.price)),threshold:item.threshold==null?5:Math.max(0,number(item.threshold))}}
+function normalizeMovement(m){m=m||{};return {createdAt:m.createdAt||m.created_at||m.date,type:m.type==='out'?'out':'in',quantity:Math.abs(number(m.quantity)),itemName:safeText(m.itemName||m.name),sku:safeText(m.sku)}}
+function status(item){if(item.quantity<=0)return 'out';if(item.quantity<=item.threshold)return 'low';return 'in'}
+function getSummary(){var summary={total:items.length,units:0,value:0,low:0,out:0,in:0};items.forEach(function(i){summary.units+=i.quantity;summary.value+=i.quantity*i.price;var s=status(i);summary[s]++});return summary}
+function renderSummary(){var s=getSummary();$('totalItems').textContent=formatNumber(s.total);$('totalUnits').textContent=formatNumber(s.units);$('stockValue').textContent=formatMoney(s.value);$('lowItems').textContent=formatNumber(s.low);$('outItems').textContent=formatNumber(s.out);$('healthTotal').textContent=formatNumber(s.total)+' items';$('healthIn').textContent=formatNumber(s.in);$('healthLow').textContent=formatNumber(s.low);$('healthOut').textContent=formatNumber(s.out);var total=s.total||1;$('segmentIn').style.flex=s.in/total+' 1 0%';$('segmentLow').style.flex=s.low/total+' 1 0%';$('segmentOut').style.flex=s.out/total+' 1 0%';[$('segmentIn'),$('segmentLow'),$('segmentOut')].forEach(function(el){el.style.minWidth='0'});}
+var chartColors=['#d48c3b','#2e7d4f','#64748b','#b06f1f','#9b7ac5','#4b9ca5','#d06c58','#8b9b55','#c56d9b','#7b8fa8'];
+var lineChart=null,pieChart=null;
+function chartTextColor(){return getComputedStyle(document.documentElement).getPropertyValue('--tx2').trim()||'#6d5a44'}
+function chartGridColor(){return getComputedStyle(document.documentElement).getPropertyValue('--ln').trim()||'#efe6d9'}
+function buildTrend(){var days=number($('periodSelect').value)||30,now=new Date(),start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-days+1);var keys=[],labels=[],inData=[],outData=[],lookup={};
+  for(var i=0;i<days;i++){var d=new Date(start);d.setDate(start.getDate()+i);var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');keys.push(key);labels.push(days>30?d.toLocaleDateString('en-KE',{month:'short',day:'numeric'}):d.toLocaleDateString('en-KE',{month:'short',day:'numeric'}));lookup[key]=i;inData.push(0);outData.push(0)}
+  movements.forEach(function(m){var date=m.createdAt?new Date(m.createdAt):null;if(!date||isNaN(date.getTime()))return;date.setHours(0,0,0,0);var key=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');if(lookup[key]===undefined)return;var idx=lookup[key];if(m.type==='out')outData[idx]+=m.quantity;else inData[idx]+=m.quantity});
+  return {labels:labels,received:inData,issued:outData,hasData:movements.some(function(m){var d=m.createdAt?new Date(m.createdAt):null;return d&&!isNaN(d.getTime())&&d>=start})}}
+function renderLine(){if(!window.Chart){showError('The chart library could not be loaded. Check your internet connection and refresh.');$('movementEmpty').classList.remove('hide');return}var data=buildTrend();$('trendPeriod').textContent='Last '+$('periodSelect').value+' days';$('movementEmpty').classList.toggle('hide',data.hasData);var text=chartTextColor(),grid=chartGridColor();if(lineChart)lineChart.destroy();lineChart=new Chart($('movementChart'),{type:'line',data:{labels:data.labels,datasets:[{label:'Received',data:data.received,borderColor:'#2e7d4f',backgroundColor:'rgba(46,125,79,.10)',borderWidth:2.5,pointRadius:data.labels.length>45?0:2.5,pointHoverRadius:5,tension:.35,fill:true},{label:'Issued',data:data.issued,borderColor:'#d48c3b',backgroundColor:'rgba(212,140,59,.08)',borderWidth:2.5,pointRadius:data.labels.length>45?0:2.5,pointHoverRadius:5,tension:.35,fill:true}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#1f2a36',titleColor:'#fff',bodyColor:'#f5ecdf',padding:12,cornerRadius:10,displayColors:true,callbacks:{label:function(ctx){return ' '+ctx.dataset.label+': '+formatNumber(ctx.parsed.y)}}}},scales:{x:{grid:{display:false},ticks:{color:text,maxTicksLimit:8,maxRotation:0,autoSkip:true,font:{size:10}}},y:{beginAtZero:true,grid:{color:grid},ticks:{color:text,precision:0,font:{size:10}}}}}})}
+function categoryData(){var map={};items.forEach(function(i){var name=i.category||'Other';if(!map[name])map[name]=0;map[name]+=i.quantity*i.price});return Object.keys(map).map(function(name){return {name:name,value:map[name]}}).sort(function(a,b){return b.value-a.value})}
+function renderPie(){var data=categoryData(),nonzero=data.filter(function(d){return d.value>0}),empty=nonzero.length===0;$('categoryEmpty').classList.toggle('hide',!items.length?false:!empty);if(items.length&&empty){$('categoryEmpty').classList.remove('hide');$('categoryEmpty').querySelector('b').textContent='No stock value to chart';$('categoryEmpty').querySelector('span').textContent='Items are present, but their value is zero.'}else{$('categoryEmpty').querySelector('b').textContent='No category data yet';$('categoryEmpty').querySelector('span').textContent='Inventory categories will be shown here.'}
+  if(pieChart)pieChart.destroy();var text=chartTextColor();pieChart=new Chart($('categoryChart'),{type:'doughnut',data:{labels:nonzero.map(function(d){return d.name}),datasets:[{data:nonzero.map(function(d){return d.value}),backgroundColor:nonzero.map(function(d,i){return chartColors[i%chartColors.length]}),borderColor:getComputedStyle(document.documentElement).getPropertyValue('--sf').trim(),borderWidth:4,hoverOffset:7}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#1f2a36',titleColor:'#fff',bodyColor:'#f5ecdf',padding:12,cornerRadius:10,callbacks:{label:function(ctx){var total=ctx.dataset.data.reduce(function(a,b){return a+b},0);var pct=total?ctx.parsed/total*100:0;return ' '+formatMoney(ctx.parsed)+' ('+pct.toFixed(1)+'%)'}}}}}});
+  $('categoryLegend').innerHTML=nonzero.slice(0,6).map(function(d,i){return '<span><i class="dot" style="background:'+chartColors[i%chartColors.length]+'"></i>'+escapeHtml(d.name)+'</span>'}).join('')||'<span>No valued stock categories</span>';
+  var max=nonzero.length?nonzero[0].value:0;$('categoryBreakdown').innerHTML=data.slice(0,6).map(function(d,i){var pct=max?d.value/max*100:0;return '<div class="cat-row"><div class="cat-name"><i class="dot" style="background:'+chartColors[i%chartColors.length]+'"></i><span>'+escapeHtml(d.name)+'</span></div><span class="cat-val">'+formatMoney(d.value)+'</span><div class="cat-track"><i style="width:'+pct.toFixed(2)+'%"></i></div></div>'}).join('')||'<div class="note">No inventory categories are available yet.</div>';
+}
+function renderAll(){renderSummary();renderLine();renderPie();$('lastUpdated').textContent='Last synced '+new Date(lastSync).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}
+async function load(showToast){if(loading)return;loading=true;setConnection('pending');$('refreshBtn').disabled=true;$('refreshBtn').innerHTML='<i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> Syncing';try{var results=await Promise.all([request(path('items')),request(path('history'))]);var rawItems=Array.isArray(results[0])?results[0]:results[0]&&results[0].items;var rawMoves=Array.isArray(results[1])?results[1]:results[1]&&results[1].movements;if(!Array.isArray(rawItems)||!Array.isArray(rawMoves))throw appError('Analytics data is temporarily unavailable. Please try again.','API response missing items or movements array');items=rawItems.map(normalizeItem);movements=rawMoves.map(normalizeMovement);loaded=true;lastSync=Date.now();clearError();renderAll();setConnection('live');if(showToast)toast('Analytics refreshed successfully.')}catch(e){setConnection(navigator.onLine===false?'off':'pending');var msg=e.userMessage||'We couldn’t load analytics right now. Please try again in a moment.';showError(msg);toast(msg,true);devError(e&&e.message||e)}finally{loading=false;$('refreshBtn').disabled=false;$('refreshBtn').innerHTML='<i class="fas fa-arrows-rotate" aria-hidden="true"></i> Refresh';if(!loaded)setConnection(navigator.onLine===false?'off':'pending')}}
+function applyTheme(theme){document.documentElement.setAttribute('data-theme',theme);var icon=$('themeToggle').querySelector('i');icon.className=theme==='dark'?'fas fa-sun':'fas fa-moon';$('themeToggle').setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');if(loaded){renderLine();renderPie()}}
+var savedTheme=null;try{savedTheme=localStorage.getItem(THEME_KEY)}catch(e){}applyTheme(savedTheme==='dark'?'dark':'light');$('themeToggle').addEventListener('click',function(){var next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem(THEME_KEY,next)}catch(e){}});
+$('refreshBtn').addEventListener('click',function(){load(true)});$('retryBtn').addEventListener('click',function(){load(false)});$('periodSelect').addEventListener('change',function(){if(loaded)renderLine()});window.addEventListener('online',function(){setConnection(loaded?'live':'pending');load(true)});window.addEventListener('offline',function(){setConnection('off');toast('You appear to be offline. Please check your connection.',true)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&(!loaded||Date.now()-lastSync>30000))load(false)});
+setConnection('pending');load(false);
+})();
+</script>
+</body>
+</html>
 
