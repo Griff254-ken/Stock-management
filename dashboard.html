@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f2a36">
-<meta name="description" content="Golden Grain stock management dashboard overview.">
-<title>Golden Grain · Dashboard</title>
+<meta name="description" content="Golden Grain inventory overview, stock health and movement activity.">
+<title>Dashboard · Golden Grain</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%A3%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
@@ -332,6 +332,111 @@ button:disabled{opacity:.5;cursor:not-allowed}
   .main{max-width:none;padding:0}
   .card,.stat{box-shadow:none;break-inside:avoid}
 }
+
+/* ===== EXPERIENCE POLISH ===== */
+:root{
+  --radius-card:20px;
+  --radius-stat:17px;
+}
+body{line-height:1.45}
+.main{padding-top:clamp(18px,3vw,32px)}
+.top{margin-bottom:30px}
+.brand h1{font-size:clamp(1.25rem,2vw,1.55rem)}
+.brand small{font-size:.78rem}
+.intro{margin-bottom:24px}
+.intro h2{letter-spacing:-.045em}
+.intro p{max-width:560px}
+.stat{padding:18px 20px;border-radius:18px}
+.stat>i{border-radius:13px}
+.stat span{letter-spacing:0}
+.card{border-radius:20px}
+.card-head{padding:24px 24px 14px}
+.card-head h3{font-size:1rem}
+.card-head p{max-width:520px}
+.qa-btn{min-height:92px;border-radius:15px}
+.list-row{gap:12px}
+.list-row .amt{font-size:.82rem}
+.note{border-radius:14px}
+.btn,.sel{min-height:44px}
+.ib{width:44px;height:44px}
+.pill{min-height:36px}
+.nav a{font-size:.7rem}
+.nav a.on{font-weight:700}
+.nav a:focus-visible{outline-color:#e6a94e}
+.banner{border-radius:14px}
+#refreshBtn{min-width:116px}
+#refreshBtn i{transition:transform .2s ease}
+#refreshBtn:not(:disabled):hover i{transform:rotate(45deg)}
+.category-list{gap:18px}
+.cat-track{height:7px}
+.segmented{height:24px;border-radius:8px}
+.segment{border-radius:6px}
+.foot{border-top:1px solid var(--ln);margin-top:26px;padding-top:18px}
+#lastUpdated{font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .card,
+:root[data-theme=dark] .stat{border-color:var(--ln)}
+@media(min-width:1000px){
+  .main{padding-left:clamp(28px,3vw,48px);padding-right:clamp(28px,3vw,48px)}
+  .nav{width:84px;padding:22px 8px}
+  body{padding-left:84px}
+  .nav a{width:100%;padding:13px 4px}
+  .nav a i{font-size:1.15rem}
+}
+@media(max-width:760px){
+  .grid{gap:16px;margin-bottom:16px}
+  .stats{gap:10px}
+  .stat{padding:14px}
+  .card-head{padding:20px 20px 12px}
+}
+@media(max-width:560px){
+  .main{padding-left:14px;padding-right:14px}
+  .top{gap:10px;margin-bottom:22px}
+  .brand{gap:10px}
+  .brand small{font-size:.72rem}
+  .intro{gap:14px}
+  .intro h2{font-size:1.45rem}
+  .intro p{font-size:.82rem}
+  .controls{gap:8px}
+  .controls .sel{flex:1}
+  #refreshBtn{flex:0 0 auto;padding:0 15px;min-width:0}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{gap:10px;padding:13px 12px;border-radius:15px}
+  .stat>i{width:35px;height:35px;border-radius:11px;font-size:.9rem}
+  .stat b{font-size:1rem}
+  .stat span{font-size:.68rem;white-space:normal;line-height:1.25}
+  .card{border-radius:17px}
+  .card-head{padding:18px 16px 10px}
+  .card-head p{font-size:.74rem}
+  .qa-grid{padding:14px 16px 18px;gap:9px}
+  .qa-btn{min-height:82px;font-size:.74rem;border-radius:13px}
+  .segment-body,.category-list,.list{padding:16px}
+  .segment-key{margin-top:16px}
+  .key{gap:6px}
+  .key b{font-size:.9rem}
+  .key small{font-size:.65rem}
+  .foot{font-size:.7rem}
+  .note{font-size:.77rem}
+  .banner{padding:12px 14px;font-size:.82rem}
+  .banner .btn{min-height:38px;padding:0 14px}
+}
+@media(max-width:360px){
+  .main{padding-left:10px;padding-right:10px}
+  .brand h1{font-size:1.15rem}
+  .brand>i{width:40px;height:40px}
+  .pill{display:none}
+  .stats{gap:8px}
+  .stat{padding:11px 9px}
+  .stat>i{width:31px;height:31px}
+  .stat b{font-size:.9rem}
+  .controls .sel{font-size:.78rem;padding-left:12px;padding-right:32px}
+  #refreshBtn{font-size:.8rem;padding:0 12px}
+  .nav{padding-left:4px;padding-right:4px}
+  .nav a{margin-left:2px;margin-right:2px}
+}
+@media(prefers-reduced-motion:reduce){
+  #refreshBtn i{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -484,7 +589,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </section>
 
   <div class="note">
-    <strong>Dashboard note:</strong> All figures are derived from your server's inventory and movement records. No sample data is shown. Use the refresh button to sync the latest state.
+    <strong>Live inventory:</strong> Dashboard figures come from your inventory and movement records. If the latest data is unavailable, refresh after your connection is restored.
   </div>
 
   <footer class="foot">
@@ -538,7 +643,7 @@ async function request(url){
   finally{if(timer)clearTimeout(timer)}
   if(response.status===401)throw appError('Your session has expired. Please sign in again.','401 from '+url);
   var json=null,raw='';try{raw=await response.text();json=raw?JSON.parse(raw):null}catch(e){json=null}
-  if(!response.ok){var message=json&&(json.message||json.error);if(response.status>=400&&response.status<500&&typeof message==='string'&&message)throw appError(message);throw appError('We couldn’t load the dashboard right now. Please try again in a moment.','HTTP '+response.status+' from '+url+': '+raw.slice(0,250))}
+  if(!response.ok){var message=json&&(json.message||json.error);if(response.status>=400&&response.status<500&&typeof message==='string'&&message)throw appError('Your request could not be completed. Please check your access and try again.','API message: '+message);throw appError('We couldn’t load the dashboard right now. Please try again in a moment.','HTTP '+response.status+' from '+url+': '+raw.slice(0,250))}
   return json;
 }
 
@@ -554,9 +659,9 @@ function toast(message,error){
 
 function setConnection(state){
   var p=$('connectionPill');
-  p.className='pill'+(state==='live'?' live':state==='off'?' off':'');
-  var icon=state==='live'?'fa-cloud-check':state==='off'?'fa-wifi':'fa-rotate';
-  var label=state==='live'?'Up to date':state==='off'?'Offline':loading?'Syncing':'Not synced';
+  p.className='pill'+(state==='live'?' live':(state==='off'||state==='error'||state==='stale')?' off':'');
+  var icon=state==='live'?'fa-cloud-check':state==='off'?'fa-wifi':(state==='error'||state==='stale')?'fa-circle-exclamation':'fa-rotate';
+  var label=state==='live'?'Up to date':state==='off'?'Offline':state==='stale'?'Refresh failed':state==='error'?'Unavailable':loading?'Syncing':'Not synced';
   p.innerHTML='<i class="fas '+icon+'" aria-hidden="true"></i><span>'+label+'</span>';
 }
 
@@ -651,7 +756,7 @@ function buildTrend(){
     issued:outData,
     hasData:movements.some(function(m){
       var d=m.createdAt?new Date(m.createdAt):null;
-      return d&&!isNaN(d.getTime())&&d>=start;
+      return d&&!isNaN(d.getTime())&&d>=start&&d<=now;
     })
   };
 }
@@ -760,6 +865,7 @@ function renderAll(){
 
 async function load(showToast){
   if(loading)return;
+  var loadSucceeded=false;
   loading=true;
   setConnection('pending');
   $('refreshBtn').disabled=true;
@@ -772,13 +878,14 @@ async function load(showToast){
     items=rawItems.map(normalizeItem);
     movements=rawMoves.map(normalizeMovement);
     loaded=true;
+    loadSucceeded=true;
     lastSync=Date.now();
     clearError();
     renderAll();
     setConnection('live');
     if(showToast)toast('Dashboard refreshed successfully.');
   }catch(e){
-    setConnection(navigator.onLine===false?'off':'pending');
+    setConnection(navigator.onLine===false?'off':loaded?'stale':'error');
     var msg=e.userMessage||'We couldn’t load the dashboard right now. Please try again in a moment.';
     showError(msg);
     toast(msg,true);
@@ -787,7 +894,7 @@ async function load(showToast){
     loading=false;
     $('refreshBtn').disabled=false;
     $('refreshBtn').innerHTML='<i class="fas fa-arrows-rotate" aria-hidden="true"></i> Refresh';
-    if(!loaded)setConnection(navigator.onLine===false?'off':'pending');
+    setConnection(loadSucceeded?'live':loaded?'stale':navigator.onLine===false?'off':'error');
   }
 }
 
