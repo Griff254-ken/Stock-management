@@ -179,6 +179,20 @@ tr.flash{animation:fl 1.6s}
  .pf .btn{flex:1}
  .brand h1{font-size:1.25rem}
 }
+
+.brand>i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:1.25rem;box-shadow:0 6px 14px rgba(176,111,31,.3)}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:40px;background:var(--sf);border:1px solid var(--ln2);font-size:.78rem;font-weight:600;color:var(--tx2);white-space:nowrap}
+.pill.live{color:var(--ok);background:var(--okbg);border-color:transparent}.pill.off{color:var(--dg);background:var(--dgbg);border-color:transparent}
+@media(max-width:520px){.pill span{display:none}.pill{padding:0;width:36px;justify-content:center}}
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px;border-radius:16px;background:var(--dgbg);color:var(--dg);font-weight:600;font-size:.9rem}
+.banner span{flex:1;min-width:180px}
+th.s::after{content:attr(data-ar)}
+.sb{height:44px;border-radius:12px;background:linear-gradient(90deg,var(--ln),var(--sf2),var(--ln));background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+tr.sk td{padding:12px 16px}
+.stat{transition:border-color .15s,transform .15s}button.stat:active{transform:scale(.97)}
+.fa-spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.empty h3{font-size:1.15rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
  @page{margin:8mm}
@@ -202,10 +216,11 @@ tr.flash{animation:fl 1.6s}
 
 <main class="main">
  <header class="top">
-  <div class="brand"><i class="fas fa-wheat-awn"></i><div><h1>Golden Grain</h1><small>Stock management · Nairobi</small></div></div>
+  <div class="brand"><i class="fas fa-wheat-awn"></i><div><h1>Golden Grain</h1><small>Stock management · Eldoret</small></div></div>
   <label class="search"><i class="fas fa-search"></i><input type="search" id="q" placeholder="Search name, SKU, supplier" aria-label="Search stock" autocomplete="off"><button type="button" class="ib plain hide" id="qx" aria-label="Clear search"><i class="fas fa-xmark"></i></button></label>
-  <button class="ib" id="theme" aria-label="Switch light or dark mode"><i class="fas fa-moon"></i></button>
+  <span class="pill" id="pill"></span><button class="ib" id="theme" aria-label="Switch light or dark mode"><i class="fas fa-moon"></i></button>
  </header>
+ <div class="banner hide" id="bn" role="alert"><i class="fas fa-triangle-exclamation"></i><span id="bnT"></span><button class="btn btn-o" id="bnR"><i class="fas fa-rotate-right"></i> Try again</button></div>
 
  <section class="stats" aria-label="Stock summary">
   <div class="stat"><i class="fas fa-cubes"></i><div><b id="sT">0</b><span>Items</span></div></div>
@@ -240,7 +255,7 @@ tr.flash{animation:fl 1.6s}
   <div class="empty" id="em"><i class="fas fa-box-open"></i><h3 id="emT"></h3><p id="emP"></p><button class="btn btn-p" id="emB"><i class="fas fa-plus"></i> Add first item</button></div>
   <div class="foot"><span id="fi"></span><div class="pager" id="pg"></div></div>
  </div>
- <p class="hint" style="margin-top:6px;text-align:center">Data is saved on this device. Use Export to keep a backup.</p>
+ <p class="hint hide" id="ft" style="margin-top:6px;text-align:center">Saved on this device only. Use Export to keep a backup.</p>
 </main>
 
 <button class="fab" id="fab" aria-label="Add stock item"><i class="fas fa-plus"></i></button>
@@ -315,6 +330,59 @@ tr.flash{animation:fl 1.6s}
 var KEY='goldenGrainInventoryKE',LOG='goldenGrainLogKE',SEQ='goldenGrainRcSeq',THEME='goldenGrainTheme';
 var inv=[],log=[],editId=null,moveId=null,flashId=null,lastRc=null,page=1,sk='name',sd='asc';
 var F={q:'',c:'',s:''};
+/* ============================================================
+   BACKEND CONNECTION: the only part you need to edit.
+   Leave API_BASE empty to run on this device only (no server).
+   Set it to your server address to switch to live mode, e.g.
+   API_BASE:'https://api.goldengrain.co.ke'
+
+   Endpoints this page calls (JSON in, JSON out):
+   GET    /api/inventory                -> { items:[ item, ... ] }
+   POST   /api/inventory                -> item        body: item fields
+   PUT    /api/inventory/:id            -> item        body: item fields
+   DELETE /api/inventory/:id            -> 204
+   POST   /api/inventory/:id/movements  -> { item, movement }
+          body: { type:'in'|'out', quantity, note, customer }
+          (server must reject 'out' above available stock)
+   GET    /api/inventory/movements      -> { movements:[ ... ] }
+   DELETE /api/inventory/movements      -> 204
+   item = { id|_id, name, sku, category, quantity, unit, price,
+            threshold, supplier, notes }
+   movement = { createdAt, itemName, sku, type, quantity,
+                balanceAfter, unit, note, customer }
+   Errors: respond with a non-2xx code and { message:'...' }; the
+   message is shown to the user. 401 shows "session expired".
+   ============================================================ */
+var CONFIG={
+ API_BASE:'',
+ TOKEN_KEY:'goldenGrainToken',
+ CREDENTIALS:'same-origin',
+ PATHS:{items:'/api/inventory',item:'/api/inventory/:id',move:'/api/inventory/:id/movements',history:'/api/inventory/movements'}
+};
+var REMOTE=!!CONFIG.API_BASE,loading=false,busy=false;
+var pth=function(k,id){return CONFIG.API_BASE.replace(/\/$/,'')+CONFIG.PATHS[k].replace(':id',encodeURIComponent(id||''))};
+var norm=function(x){x=x||{};x.id=x.id||x._id;return x};
+async function http(method,url,body){
+ var h={Accept:'application/json'},tk=null;
+ try{tk=localStorage.getItem(CONFIG.TOKEN_KEY)}catch(e){}
+ if(tk)h.Authorization='Bearer '+tk;
+ if(body)h['Content-Type']='application/json';
+ var r;
+ try{r=await fetch(url,{method:method,headers:h,body:body?JSON.stringify(body):undefined,credentials:CONFIG.CREDENTIALS})}
+ catch(e){throw new Error('No connection. Check your internet and try again.')}
+ if(r.status===401)throw new Error('Your session has expired. Please sign in again.');
+ var j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok)throw new Error((j&&(j.message||j.error))||'Something went wrong ('+r.status+').');
+ return j;
+}
+function busyBtn(b,on){if(on){b._h=b.innerHTML;b.disabled=true;b.innerHTML='<i class="fas fa-circle-notch fa-spin"></i> Saving…'}else{b.disabled=false;if(b._h)b.innerHTML=b._h}}
+function banner(m){$('bn').classList.toggle('hide',!m);if(m)$('bnT').textContent=m}
+function setPill(){
+ var p=$('pill'),off=REMOTE&&navigator.onLine===false;
+ p.className='pill'+(REMOTE?(off?' off':' live'):'');
+ p.innerHTML=REMOTE?'<i class="fas '+(off?'fa-wifi':'fa-cloud')+'"></i><span>'+(off?'Offline':'Live')+'</span>':'<i class="fas fa-database"></i><span>This device</span>';
+ $('ft').classList.toggle('hide',REMOTE);
+}
 var $=function(i){return document.getElementById(i)};
 var num=function(n){return Number(n)||0};
 var fmt=function(n){return num(n).toLocaleString('en-KE')};
@@ -335,21 +403,17 @@ function status(i){var q=num(i.quantity);return q<=0?'out':q<=thr(i)?'low':'in'}
 var sLab=function(s){return s==='out'?'Out of stock':s==='low'?'Low stock':'In stock'};
 var sCls=function(s){return 'badge'+(s==='in'?'':' '+s)};
 
-function load(){
- var d=read(KEY);if(Array.isArray(d))inv=d;
- if(!inv.length&&d===null){inv=[
-  {id:'c1',name:'Honey Oats Crunch',sku:'CRL-101',category:'Oats',quantity:24,unit:'boxes',price:650,threshold:5,supplier:"Nature's Best Foods",notes:''},
-  {id:'c2',name:'Choco Puffs Deluxe',sku:'CRL-102',category:'Puffs',quantity:3,unit:'boxes',price:450,threshold:5,supplier:'Sweet Grain Co.',notes:''},
-  {id:'c3',name:'Fruit Rings Tropical',sku:'CRL-103',category:'Rings',quantity:8,unit:'boxes',price:550,threshold:5,supplier:'Tropical Harvest',notes:''},
-  {id:'c4',name:'Granola Gold Premium',sku:'CRL-104',category:'Granola',quantity:2,unit:'packs',price:850,threshold:5,supplier:'Golden Grain Mills',notes:''},
-  {id:'c5',name:'Cinnamon Stars',sku:'CRL-105',category:'Flakes',quantity:0,unit:'boxes',price:420,threshold:5,supplier:'Star Foods',notes:''},
-  {id:'c6',name:'Muesli Mountain Mix',sku:'CRL-106',category:'Muesli',quantity:14,unit:'bags',price:950,threshold:5,supplier:'Alpine Naturals',notes:''},
-  {id:'c7',name:'Maple Flakes',sku:'CRL-107',category:'Flakes',quantity:6,unit:'boxes',price:480,threshold:5,supplier:'Maple Leaf Cereals',notes:''},
-  {id:'c8',name:'Berry Granola Crunch',sku:'CRL-108',category:'Granola',quantity:12,unit:'packs',price:1050,threshold:5,supplier:'Berry Good Ltd.',notes:''}];save()}
- var l=read(LOG);if(Array.isArray(l))log=l;
+async function init(){
+ setPill();
+ if(!REMOTE){var d=read(KEY);inv=Array.isArray(d)?d:[];var l=read(LOG);log=Array.isArray(l)?l:[];render();return}
+ loading=true;render();
+ try{var r=await http('GET',pth('items'));inv=(Array.isArray(r)?r:(r&&r.items)||[]).map(norm);banner(false)}
+ catch(e){banner(e.message)}
+ loading=false;render();
 }
-function save(){store(KEY,inv)}
+function save(){if(!REMOTE)store(KEY,inv)}
 function addLog(it,type,qty,note,cust){
+ if(REMOTE)return;
  log.unshift({t:Date.now(),name:it.name,sku:it.sku,type:type,qty:qty,after:num(it.quantity),unit:it.unit||'units',note:note||'',cust:cust||''});
  if(log.length>300)log.length=300;store(LOG,log);
 }
@@ -379,6 +443,7 @@ function stats(){
 }
 
 function render(){
+ if(loading){$('tb').innerHTML=new Array(6).join('<tr class="sk"><td class="full" colspan="7"><div class="sb"></div></td></tr>');$('em').style.display='none';$('fi').textContent='Loading stock…';$('pg').innerHTML='';stats();return}
  var list=sorted(filtered()),pages=Math.max(1,Math.ceil(list.length/PER));
  page=Math.min(Math.max(page,1),pages);
  var st=(page-1)*PER,rows=list.slice(st,st+PER);
@@ -396,7 +461,7 @@ function render(){
  flashId=null;
  var none=!rows.length,hf=F.q||F.c||F.s;
  $('em').style.display=none?'block':'none';
- if(none){$('emT').textContent=hf?'No items match':'No stock items yet';$('emP').textContent=hf?'Try another search or clear the filters.':'Add your first cereal product to start tracking stock.';$('emB').style.display=hf?'none':'inline-flex'}
+ if(none){$('emT').textContent=hf?'No items match':'Your stock list is empty';$('emP').textContent=hf?'Try another search or clear the filters.':'Add your first product and its quantity to start tracking stock.';$('emB').style.display=hf?'none':'inline-flex'}
  $('fi').textContent=list.length?'Showing '+(st+1)+'–'+(st+rows.length)+' of '+list.length+' item'+(list.length!==1?'s':''):'No items';
  var p=$('pg');p.innerHTML='';
  if(pages>1){
@@ -443,7 +508,7 @@ function openForm(it){
 }
 function chkSku(){var v=$('fK').value.trim(),d=v&&findSku(v,editId);$('fK').classList.toggle('bad',!!d);$('kH').textContent=d?'Already used by "'+d.name+'".':'';$('kH').className='hint'+(d?' err':'');return!d}
 $('fK').addEventListener('input',chkSku);
-$('fm').addEventListener('submit',function(e){
+$('fm').addEventListener('submit',async function(e){
  e.preventDefault();clearErr();
  var v=function(i){return $(i).value.trim()},er=[];
  if(!v('fN'))er.push(['fN','Item name is required.']);
@@ -453,11 +518,23 @@ $('fm').addEventListener('submit',function(e){
  if(v('fP')===''||num(v('fP'))<0)er.push(['fP','Enter a valid price.']);
  if(v('fK')&&!chkSku())er.push(['fK','That SKU already exists.']);
  if(er.length){er.forEach(function(x){$(x[0]).classList.add('bad')});$(er[0][0]).focus();toast(er[0][1],'error');return}
- var p={name:v('fN'),sku:v('fK'),category:$('fC2').value,quantity:num(v('fQ')),unit:v('fU')||'units',price:num(v('fP')),threshold:v('fT')===''?5:num(v('fT')),supplier:v('fSp'),notes:v('fNo')},id;
- if(editId){var ix=inv.findIndex(function(i){return i.id===editId});
-  if(ix>-1){var old=num(inv[ix].quantity);inv[ix]=Object.assign({},inv[ix],p);if(old!==p.quantity)addLog(inv[ix],'adj',p.quantity-old,'Edited item');id=editId;toast('Changes saved.')}}
- else{id='c'+Date.now()+Math.random().toString(36).slice(2,6);var n=Object.assign({id:id},p);inv.push(n);addLog(n,'in',p.quantity,'New item');toast('Item added.')}
- save();shut($('mdM'));editId=null;showItem(id);
+ var p={name:v('fN'),sku:v('fK'),category:$('fC2').value,quantity:Math.floor(num(v('fQ'))),unit:v('fU')||'units',price:num(v('fP')),threshold:v('fT')===''?5:num(v('fT')),supplier:v('fSp'),notes:v('fNo')},id,btn=$('mdS');
+ busyBtn(btn,true);
+ try{
+  if(editId){
+   var ix=inv.findIndex(function(i){return i.id===editId}),old=num(inv[ix].quantity);
+   if(REMOTE){var r=await http('PUT',pth('item',editId),p);inv[ix]=norm(r.item||r)}
+   else{inv[ix]=Object.assign({},inv[ix],p);if(old!==p.quantity)addLog(inv[ix],'adj',p.quantity-old,'Edited item');save()}
+   id=editId;toast('Changes saved.');
+  }else{
+   var n;
+   if(REMOTE){var r2=await http('POST',pth('items'),p);n=norm(r2.item||r2)}
+   else{n=Object.assign({id:'c'+Date.now()+Math.random().toString(36).slice(2,6)},p);addLog(n,'in',p.quantity,'New item');save()}
+   inv.push(n);id=n.id;toast('Item added.');
+  }
+  shut($('mdM'));editId=null;showItem(id);
+ }catch(err){toast(err.message,'error')}
+ busyBtn(btn,false);
 });
 
 /* movement */
@@ -473,17 +550,21 @@ function mvPrev(){
 }
 $('mf').addEventListener('change',mvPrev);$('mQ').addEventListener('input',mvPrev);
 $('mCh').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;$('mQ').value=num($('mQ').value)+num(b.dataset.a);mvPrev()});
-function applyMove(it,kind,amt,note,cust){
- var nx=kind==='out'?num(it.quantity)-amt:num(it.quantity)+amt;
- if(nx<0){toast('Not enough stock. Only '+fmt(it.quantity)+' '+(it.unit||'units')+' available.','error');return false}
- it.quantity=nx;save();addLog(it,kind,amt,note,cust);return true;
+async function move(it,kind,amt,note,cust){
+ if(kind==='out'&&amt>num(it.quantity)){toast('Not enough stock. Only '+fmt(it.quantity)+' '+(it.unit||'units')+' available.','error');return false}
+ try{
+  if(REMOTE){var r=await http('POST',pth('move',it.id),{type:kind,quantity:amt,note:note||'',customer:cust||''});Object.assign(it,norm(r.item||r))}
+  else{it.quantity=kind==='out'?num(it.quantity)-amt:num(it.quantity)+amt;save();addLog(it,kind,amt,note,cust)}
+  return true;
+ }catch(err){toast(err.message,'error');return false}
 }
-$('mf').addEventListener('submit',function(e){
+$('mf').addEventListener('submit',async function(e){
  e.preventDefault();
  var it=inv.find(function(i){return i.id===moveId}),a=Math.floor(num($('mQ').value));
  if(!it||a<=0){$('mQ').classList.add('bad');toast('Enter a quantity above zero.','error');return}
- var k=mtype(),note=$('mN').value.trim(),cust=$('mC').value.trim();
- if(!applyMove(it,k,a,note,cust))return;
+ var k=mtype(),note=$('mN').value.trim(),cust=$('mC').value.trim(),btn=$('mf').querySelector('[type=submit]');
+ busyBtn(btn,true);var ok=await move(it,k,a,note,cust);busyBtn(btn,false);
+ if(!ok)return;
  var u=it.unit||'units',id=it.id;shut($('mvM'));moveId=null;flashId=id;render();
  toast((k==='out'?'Stock issued. ':'Stock received. ')+'New balance: '+fmt(it.quantity)+' '+u);
  if(k==='out')showReceipt({item:{name:it.name,sku:it.sku,unit:u,price:num(it.price)},qty:a,customer:cust||'Walk-in customer',note:note});
@@ -495,7 +576,7 @@ function rcNo(){var d=new Date(),s=1;try{s=(parseInt(localStorage.getItem(SEQ)||
 function showReceipt(r){
  r.no=rcNo();r.total=Math.round(r.qty*r.item.price*100)/100;lastRc=r;
  var d=new Date(),ds=d.toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
- $('rcP').innerHTML='<h3>GOLDEN GRAIN</h3><div class="c m">Cereal Shop, Nairobi, Kenya</div><hr><div class="c"><b>STOCK ISSUE RECEIPT</b></div><div>No: '+esc(r.no)+'</div><div>Date: '+esc(ds)+'</div><div>Customer: '+esc(r.customer)+'</div>'+(r.note?'<div>Ref: '+esc(r.note)+'</div>':'')+
+ $('rcP').innerHTML='<h3>GOLDEN GRAIN</h3><div class="c m">Cereal Shop, Eldoret, Kenya</div><hr><div class="c"><b>STOCK ISSUE RECEIPT</b></div><div>No: '+esc(r.no)+'</div><div>Date: '+esc(ds)+'</div><div>Customer: '+esc(r.customer)+'</div>'+(r.note?'<div>Ref: '+esc(r.note)+'</div>':'')+
  '<hr><table><tbody><tr><td colspan="2"><b>'+esc(r.item.name)+'</b> <span class="m">('+esc(r.item.sku)+')</span></td></tr><tr><td>'+fmt(r.qty)+' '+esc(r.item.unit)+' × '+money(r.item.price)+'</td><td class="r">'+money(r.total)+'</td></tr></tbody></table><hr><div class="tot"><span>TOTAL (Ksh)</span><span>'+money(r.total)+'</span></div><div class="sig"><span>Issued by</span><span>Received by</span></div><hr><div class="c m">Asante sana! Thank you for your business.</div>';
  open($('rcM'));
 }
@@ -515,28 +596,43 @@ function ask(title,text,yes){return new Promise(function(res){
 /* table actions */
 $('tb').addEventListener('click',async function(e){
  var f=function(a){var b=e.target.closest('['+a+']');return b?b.getAttribute(a):null};
- var adj=f('data-adj');
- if(adj){var p=adj.split(':'),it=inv.find(function(i){return i.id===p[1]});
-  if(it&&applyMove(it,p[0]==='1'?'in':'out',1,'Quick adjust')){flashId=null;render()}return}
  var by=function(id){return inv.find(function(i){return i.id===id})};
+ var adj=f('data-adj');
+ if(adj){if(busy)return;var p=adj.split(':'),it=by(p[1]);
+  if(it){busy=true;var ok=await move(it,p[0]==='1'?'in':'out',1,'Quick adjust');busy=false;if(ok)render()}return}
  var m=f('data-mv');if(m)return openMove(by(m));
  var ed=f('data-ed');if(ed)return openForm(by(ed));
  var dl=f('data-dl');
  if(dl){var d=by(dl);if(!d)return;
   if(!await ask('Delete "'+d.name+'"?','This removes the item from your inventory. It cannot be undone.','Delete item'))return;
-  inv=inv.filter(function(i){return i.id!==d.id});save();render();toast('Item deleted.')}
+  try{if(REMOTE)await http('DELETE',pth('item',d.id));inv=inv.filter(function(i){return i.id!==d.id});save();render();toast('Item deleted.')}
+  catch(err){toast(err.message,'error')}}
 });
 
 /* history */
-function openHist(){
+function drawHist(){
  $('hsL').innerHTML=log.length?log.slice(0,80).map(function(l){
   var d=new Date(l.t),w=d.toLocaleDateString('en-KE',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
   var ic=l.type==='out'?'fa-arrow-up':l.type==='in'?'fa-arrow-down':'fa-pen',cl=l.type==='out'?'out':l.type==='adj'?'adj':'';
-  var sg=l.type==='out'?'−':l.qty<0?'−':'+';
+  var sg=l.type==='out'||l.qty<0?'−':'+';
   return '<div class="lg"><div class="d '+cl+'"><i class="fas '+ic+'"></i></div><div><b style="font-weight:700">'+esc(l.name)+'</b><small>'+esc(w)+(l.cust?' · '+esc(l.cust):'')+(l.note?' · '+esc(l.note):'')+'</small></div><b>'+sg+fmt(Math.abs(l.qty))+' <small style="display:inline">→ '+fmt(l.after)+'</small></b></div>'}).join(''):'<p class="hint" style="padding:24px 0;text-align:center">No stock movements yet. Receive or issue stock to see them here.</p>';
- open($('hsM'));
 }
-$('hsC').onclick=async function(){if(!log.length)return;if(!await ask('Clear history?','All recorded stock movements will be removed. Your stock levels stay as they are.','Clear history'))return;log=[];store(LOG,log);openHist();toast('History cleared.')};
+async function openHist(){
+ open($('hsM'));
+ if(REMOTE){
+  $('hsL').innerHTML='<p class="hint" style="padding:24px 0;text-align:center">Loading history…</p>';
+  try{var r=await http('GET',pth('history'));
+   log=(Array.isArray(r)?r:(r&&r.movements)||[]).map(function(m){return{t:new Date(m.createdAt||m.t||Date.now()).getTime(),name:m.itemName||m.name||'',sku:m.sku||'',type:m.type,qty:num(m.quantity!=null?m.quantity:m.qty),after:num(m.balanceAfter!=null?m.balanceAfter:m.after),unit:m.unit||'',note:m.note||'',cust:m.customer||m.cust||''}});
+  }catch(err){$('hsL').innerHTML='<p class="hint err" style="padding:24px 0;text-align:center">'+esc(err.message)+'</p>';return}
+ }
+ drawHist();
+}
+$('hsC').onclick=async function(){
+ if(!log.length)return;
+ if(!await ask('Clear history?','All recorded stock movements will be removed. Your stock levels stay as they are.','Clear history'))return;
+ try{if(REMOTE)await http('DELETE',pth('history'));log=[];if(!REMOTE)store(LOG,log);drawHist();toast('History cleared.')}
+ catch(err){toast(err.message,'error')}
+};
 
 /* report */
 function openReport(){
@@ -585,7 +681,9 @@ var t0=null;try{t0=localStorage.getItem(THEME)}catch(e){}
 setTheme(t0||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 $('theme').onclick=function(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem(THEME,t)}catch(e){}};
 
-load();render();
+$('bnR').onclick=init;
+window.addEventListener('online',setPill);window.addEventListener('offline',setPill);
+init();
 })();
 </script>
 </body>
