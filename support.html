@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2a36">
+  <title>Golden Grain · Support</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%A3%3C/text%3E%3C/svg%3E">
+
+  <script>
+    (function () {
+      try {
+        const root = document.documentElement;
+        const saved = localStorage.getItem('goldenGrainTheme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved || (prefersDark ? 'dark' : 'light');
+        root.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — aligned with Golden Grain inventory page
+       ============================================================ */
+    :root {
+      --bg: #f6f1e7;
+      --sf: #ffffff;
+      --sf2: #fbf7f0;
+      --sf3: #f3ece0;
+      --tx: #241a10;
+      --tx2: #6b5943;
+      --tx3: #9c8871;
+      --ln: #ece2d3;
+      --ln2: #ddd0bd;
+      --ac: #d48c3b;
+      --ac2: #a9611a;
+      --acbg: #fdf3e3;
+      --ok: #22794d;
+      --okbg: #e5f4ea;
+      --wn: #b46f14;
+      --wnbg: #fdf1de;
+      --dg: #b34141;
+      --dgbg: #fdecec;
+      --nav: #16202b;
+      --sh: 0 10px 30px rgba(90, 60, 20, .08);
+      --sh2: 0 18px 50px rgba(70, 45, 15, .16);
+      --nh: 66px;
+      --radius: 20px;
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #100d09;
+      --sf: #1b1712;
+      --sf2: #221d16;
+      --sf3: #28221a;
+      --tx: #f4ecdd;
+      --tx2: #c6b49c;
+      --tx3: #8d7c67;
+      --ln: #31291f;
+      --ln2: #41372a;
+      --acbg: #3b2c17;
+      --ok: #5cc98a;
+      --okbg: #162c1d;
+      --wn: #f0a64c;
+      --wnbg: #392912;
+      --dg: #ef8080;
+      --dgbg: #3a1d1d;
+      --sh: 0 10px 30px rgba(0,0,0,.45);
+      --sh2: 0 18px 50px rgba(0,0,0,.6);
+      color-scheme: dark;
+    }
+
+    /* ============================================================
+       GLOBAL RESET & BASE
+       ============================================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(1000px 500px at 85% -10%, rgba(212, 140, 59, .10), transparent 60%),
+        radial-gradient(800px 500px at -10% 20%, rgba(34, 121, 77, .06), transparent 60%),
+        var(--bg);
+      color: var(--tx);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(var(--nh) + env(safe-area-inset-bottom, 0) + 96px);
+      transition: background .25s ease, color .25s ease;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; border-radius: 6px; }
+    .hide { display: none !important; }
+    ::selection { background: rgba(212, 140, 59, .25); }
+
+    /* ============================================================
+       NAVIGATION — identical to inventory page
+       ============================================================ */
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      height: calc(var(--nh) + env(safe-area-inset-bottom, 0));
+      display: flex;
+      align-items: stretch;
+      padding: 0 max(8px, env(safe-area-inset-left, 0)) env(safe-area-inset-bottom, 0) max(8px, env(safe-area-inset-right, 0));
+      background: rgba(22, 32, 43, .92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, .20);
+    }
+
+    .nav a {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 8px 3px;
+      border-radius: 16px;
+      min-width: 0;
+      color: #a9bccd;
+      text-decoration: none;
+      font-size: .68rem;
+      font-weight: 650;
+      transition: background .18s ease, color .18s ease, transform .18s ease;
+    }
+
+    .nav a i { font-size: 1.18rem; }
+    .nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+    .nav a:active { transform: scale(.96); }
+    .nav a.on {
+      color: #f3c88b;
+      background: linear-gradient(180deg, rgba(212, 140, 59, .22), rgba(212, 140, 59, .10));
+      box-shadow: inset 0 0 0 1px rgba(212, 140, 59, .22);
+    }
+
+    @media (min-width: 1000px) {
+      body { padding: 0 0 40px 100px; }
+      .nav {
+        top: 0;
+        right: auto;
+        bottom: 0;
+        width: 100px;
+        height: auto;
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 22px 10px;
+        box-shadow: 6px 0 28px rgba(0, 0, 0, .12);
+      }
+      .nav a { flex: 0 0 auto; padding: 14px 0; margin: 4px 0; }
+    }
+
+    @media (max-height: 480px) and (max-width: 999px) {
+      :root { --nh: 56px; }
+      .nav a span { display: none; }
+      body { padding-bottom: calc(var(--nh) + env(safe-area-inset-bottom, 0) + 82px); }
+    }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: calc(20px + env(safe-area-inset-top, 0)) max(18px, env(safe-area-inset-right, 0)) 24px max(18px, env(safe-area-inset-left, 0));
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .brand > i {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #e8a54d, #a9611a);
+      color: #fff;
+      font-size: 1.3rem;
+      box-shadow: 0 10px 24px rgba(176, 111, 31, .28);
+    }
+
+    .brand h1 { font-size: 1.5rem; font-weight: 850; letter-spacing: -.025em; line-height: 1.1; }
+    .brand small { display: block; color: var(--tx2); font-size: .82rem; margin-top: 3px; }
+
+    .ib {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1px solid var(--ln2);
+      background: var(--sf);
+      color: var(--tx2);
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: .18s;
+      box-shadow: var(--sh);
+    }
+
+    .ib:hover {
+      border-color: var(--ac);
+      color: var(--ac2);
+      background: var(--acbg);
+      transform: translateY(-1px);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: var(--sf);
+      border: 1px solid var(--ln2);
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--tx2);
+      white-space: nowrap;
+      box-shadow: var(--sh);
+    }
+
+    .pill.live { color: var(--ok); background: var(--okbg); border-color: transparent; }
+
+    @media (max-width: 700px) {
+      .brand { flex: 1 1 auto; }
+      .brand h1 { font-size: 1.25rem; }
+    }
+    @media (max-width: 520px) {
+      .pill span { display: none; }
+      .pill { padding: 0; width: 42px; justify-content: center; }
+    }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    .support-hero {
+      text-align: center;
+      padding: 12px 20px 32px;
+    }
+
+    .support-hero .hero-icon {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #e8a54d, #a9611a);
+      color: #fff;
+      font-size: 2rem;
+      box-shadow: 0 16px 34px rgba(176, 111, 31, .32);
+    }
+
+    .support-hero h2 {
+      font-size: 1.9rem;
+      font-weight: 850;
+      letter-spacing: -.03em;
+      margin-bottom: 10px;
+    }
+
+    .support-hero p {
+      color: var(--tx2);
+      max-width: 580px;
+      margin: 0 auto;
+      line-height: 1.65;
+      font-size: .95rem;
+    }
+
+    /* ============================================================
+       GRID / CARDS
+       ============================================================ */
+    .support-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 900px) {
+      .support-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 26px;
+      box-shadow: var(--sh);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid var(--ln);
+    }
+
+    .card-header h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -.01em;
+    }
+
+    .card-header h2 i { color: var(--ac2); }
+
+    .card-header p {
+      color: var(--tx2);
+      font-size: .82rem;
+      margin-top: 5px;
+    }
+
+    .card-body { padding: 22px 24px 26px; }
+
+    /* ============================================================
+       FORM
+       ============================================================ */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label {
+      font-size: .8rem;
+      font-weight: 750;
+      color: var(--tx2);
+    }
+
+    .req { color: var(--dg); }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1px solid var(--ln2);
+      border-radius: 15px;
+      background: var(--sf);
+      color: var(--tx);
+      font-size: 16px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--ac);
+      box-shadow: 0 0 0 4px rgba(212, 140, 59, .14);
+    }
+
+    .form-group input.bad,
+    .form-group select.bad,
+    .form-group textarea.bad {
+      border-color: var(--dg);
+    }
+
+    .form-group textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    .hint {
+      font-size: .74rem;
+      color: var(--tx3);
+    }
+
+    .btn-send {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 14px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #243447, #16202b);
+      color: #f6ecdc;
+      border: 1px solid transparent;
+      font-size: .92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(22, 32, 43, .22);
+      transition: transform .15s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+
+    :root[data-theme="dark"] .btn-send {
+      background: linear-gradient(135deg, #e8a54d, #a9611a);
+      color: #20150a;
+    }
+
+    .btn-send:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(22, 32, 43, .28); }
+    .btn-send:active { transform: scale(.97); }
+    .btn-send:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .btn-send i { color: var(--ac); }
+    :root[data-theme="dark"] .btn-send i { color: #20150a; }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+    }
+
+    /* ============================================================
+       CONTACT ITEMS
+       ============================================================ */
+    .contact-item {
+      display: flex;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--ln);
+    }
+
+    .contact-item:first-child { padding-top: 0; }
+    .contact-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .contact-item-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: var(--acbg);
+      color: var(--ac2);
+      font-size: 1.05rem;
+    }
+
+    .contact-item-info { min-width: 0; }
+
+    .contact-item-info h3 {
+      font-size: .86rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .contact-item-info p,
+    .contact-item-info a {
+      color: var(--tx2);
+      font-size: .86rem;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-item-info a {
+      color: var(--ac2);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .contact-item-info a:hover { text-decoration: underline; }
+
+    /* ============================================================
+       FAQ
+       ============================================================ */
+    .faq-section { margin-bottom: 28px; }
+
+    .faq-section > h2 {
+      font-size: 1.18rem;
+      font-weight: 850;
+      text-align: center;
+      margin-bottom: 18px;
+      letter-spacing: -.02em;
+    }
+
+    .faq-section > h2 i { color: var(--ac2); margin-right: 8px; }
+
+    .faq-item {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 18px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: border-color .18s ease;
+    }
+
+    .faq-item.open { border-color: var(--ac); }
+
+    .faq-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      cursor: pointer;
+      font-size: .92rem;
+      font-weight: 700;
+      user-select: none;
+      transition: background .15s ease;
+    }
+
+    .faq-question:hover { background: var(--sf2); }
+
+    .faq-question i {
+      color: var(--tx3);
+      transition: transform .22s ease, color .22s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-question i {
+      transform: rotate(45deg);
+      color: var(--ac2);
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 20px 18px;
+      color: var(--tx2);
+      font-size: .88rem;
+      line-height: 1.65;
+      border-top: 1px solid var(--ln);
+      padding-top: 14px;
+    }
+
+    .faq-item.open .faq-answer { display: block; }
+
+    /* ============================================================
+       TOAST
+       ============================================================ */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nh) + env(safe-area-inset-bottom, 0) + 90px);
+      transform: translate(-50%, 32px);
+      opacity: 0;
+      z-index: 2000;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      background: var(--nav);
+      color: #f5ecdf;
+      padding: 15px 21px;
+      border-radius: 17px;
+      border-left: 4px solid var(--ac);
+      font-size: .9rem;
+      font-weight: 600;
+      box-shadow: var(--sh2);
+      transition: opacity .28s ease, transform .28s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast i { color: var(--ac); flex-shrink: 0; }
+    .toast.error { border-left-color: var(--dg); }
+    .toast.error i { color: var(--dg); }
+
+    @media (min-width: 1000px) {
+      .toast {
+        bottom: 26px;
+        left: auto;
+        right: 26px;
+        transform: translateY(32px);
+        max-width: 440px;
+      }
+      .toast.show { transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       BOTTOM / SIDE NAVIGATION
+       ============================================================ -->
+  <nav class="nav" aria-label="Main navigation">
+    <a href="dashboard.html"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>Dashboard</span></a>
+    <a href="inventory.html"><i class="fas fa-boxes-stacked" aria-hidden="true"></i><span>Inventory</span></a>
+    <a href="analytics.html"><i class="fas fa-chart-line" aria-hidden="true"></i><span>Analytics</span></a>
+    <a href="settings.html"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    <a href="support.html" class="on" aria-current="page"><i class="fas fa-circle-question" aria-hidden="true"></i><span>Support</span></a>
+  </nav>
+
+  <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+  <main class="main">
+
+    <!-- HEADER -->
+    <header class="top">
+      <div class="brand">
+        <i class="fas fa-wheat-awn" aria-hidden="true"></i>
+        <div>
+          <h1>Golden Grain</h1>
+          <small>Stock management · Eldoret</small>
+        </div>
+      </div>
+      <span class="pill live"><i class="fas fa-headset" aria-hidden="true"></i><span>Support</span></span>
+      <button class="ib" id="themeToggle" aria-label="Switch light or dark mode">
+        <i class="fas fa-moon" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- HERO -->
+    <section class="support-hero">
+      <div class="hero-icon"><i class="fas fa-circle-question" aria-hidden="true"></i></div>
+      <h2>How can we help?</h2>
+      <p>
+        Need a hand with your stock, an order, or anything else? Send us a message
+        or reach out directly — the Golden Grain team is always happy to assist.
+      </p>
+    </section>
+
+    <!-- FORM + CONTACT GRID -->
+    <div class="support-grid">
+
+      <!-- MESSAGE FORM -->
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-paper-plane" aria-hidden="true"></i> Send us a message</h2>
+          <p>Fill in the form and we’ll get back to you within one business day.</p>
+        </div>
+        <div class="card-body">
+          <form id="supportForm" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="sName">Your name <span class="req">*</span></label>
+                <input id="sName" type="text" placeholder="e.g. John Kamau" autocomplete="name">
+              </div>
+              <div class="form-group">
+                <label for="sEmail">Email address <span class="req">*</span></label>
+                <input id="sEmail" type="email" placeholder="you@example.com" autocomplete="email">
+              </div>
+              <div class="form-group full">
+                <label for="sSubject">Subject <span class="req">*</span></label>
+                <select id="sSubject">
+                  <option value="">Choose a topic</option>
+                  <option>Order question</option>
+                  <option>Stock / inventory issue</option>
+                  <option>Delivery or pickup</option>
+                  <option>Billing or payment</option>
+                  <option>Product feedback</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="sMessage">Message <span class="req">*</span></label>
+                <textarea id="sMessage" placeholder="Tell us what’s going on…"></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn-send" id="sBtn">
+              <i class="fas fa-paper-plane" aria-hidden="true"></i>
+              <span>Send message</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- CONTACT DETAILS -->
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-address-card" aria-hidden="true"></i> Contact details</h2>
+          <p>Prefer to reach out directly? Here’s how to find us.</p>
+        </div>
+        <div class="card-body">
+
+          <div class="contact-item">
+            <div class="contact-item-icon"><i class="fas fa-envelope" aria-hidden="true"></i></div>
+            <div class="contact-item-info">
+              <h3>Email</h3>
+              <p><a href="mailto:immaculat.tallam@gmail.com">immaculat.tallam@gmail.com</a></p>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-item-icon"><i class="fas fa-phone" aria-hidden="true"></i></div>
+            <div class="contact-item-info">
+              <h3>Phone</h3>
+              <p><a href="tel:+254712345678">+254 712 345 678</a></p>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-item-icon"><i class="fab fa-whatsapp" aria-hidden="true"></i></div>
+            <div class="contact-item-info">
+              <h3>WhatsApp</h3>
+              <p><a href="https://wa.me/254712345678" target="_blank" rel="noopener">Chat with us on WhatsApp</a></p>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-item-icon"><i class="fas fa-location-dot" aria-hidden="true"></i></div>
+            <div class="contact-item-info">
+              <h3>Shop address</h3>
+              <p>Golden Grain Cereal Shop<br>Eldoret, Kenya</p>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-item-icon"><i class="fas fa-clock" aria-hidden="true"></i></div>
+            <div class="contact-item-info">
+              <h3>Opening hours</h3>
+              <p>Mon – Sat: 8:00 AM – 6:00 PM<br>Sunday: Closed</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FAQ -->
+    <section class="faq-section">
+      <h2><i class="fas fa-circle-info" aria-hidden="true"></i> Frequently asked questions</h2>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>How do I check my stock levels?</span>
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </div>
+        <div class="faq-answer">
+          Open the <strong>Inventory</strong> tab from the main navigation. Every item shows its current
+          quantity, low-stock alert threshold, and status. You can also use the search bar or the
+          filter controls to narrow down a specific product, category, or status.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>How do I receive or issue stock?</span>
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </div>
+        <div class="faq-answer">
+          On the inventory table, press the <strong>arrows</strong> button on any item. A panel opens
+          where you can choose <em>Receive</em> or <em>Issue</em>, enter the quantity, and add an
+          optional reference or customer name. The stock balance updates instantly.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>Can I get a printed receipt for an issue?</span>
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </div>
+        <div class="faq-answer">
+          Yes. Whenever you issue stock, a receipt is generated automatically. You can print it
+          directly from the receipt panel, or send it to a customer via WhatsApp.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>How do I export my stock to Excel or CSV?</span>
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </div>
+        <div class="faq-answer">
+          On the inventory page, press the <strong>Export</strong> button. A CSV file containing every
+          item, its quantity, price, stock value, and status will be downloaded to your device.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>What does “low stock” mean?</span>
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </div>
+        <div class="faq-answer">
+          Each product has a low-stock alert threshold (default is 5 units). When the quantity falls
+          to or below that number, the item is marked as <strong>Low stock</strong> and highlighted
+          in the inventory list so you can reorder in time.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>I’m getting an error. What should I do?</span>
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </div>
+        <div class="faq-answer">
+          First check that you’re connected to the internet — the app needs a live connection to
+          sync stock changes. If the problem persists, please contact us using the form on this
+          page or email <a href="mailto:immaculat.tallam@gmail.com">immaculat.tallam@gmail.com</a>
+          and we’ll look into it.
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       TOAST
+       ============================================================ -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <i class="fas fa-check-circle" id="toastIcon" aria-hidden="true"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = id => document.getElementById(id);
+      const root = document.documentElement;
+
+      /* ---------- THEME ---------- */
+      function applyTheme(t) {
+        root.setAttribute('data-theme', t);
+        $('themeToggle').innerHTML = '<i class="fas ' + (t === 'dark' ? 'fa-sun' : 'fa-moon') + '"></i>';
+      }
+
+      let saved = null;
+      try { saved = localStorage.getItem('goldenGrainTheme'); } catch (e) {}
+      const prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+
+      $('themeToggle').addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('goldenGrainTheme', next); } catch (e) {}
+      });
+
+      /* ---------- TOAST ---------- */
+      let toastTimer = null;
+      function toast(msg, type) {
+        clearTimeout(toastTimer);
+        const el = $('toast');
+        $('toastMsg').textContent = msg;
+        $('toastIcon').className = type === 'error' ? 'fas fa-circle-exclamation' : 'fas fa-check-circle';
+        el.className = 'toast show' + (type === 'error' ? ' error' : '');
+        toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+      }
+
+      /* ---------- FORM VALIDATION & SUBMISSION ---------- */
+      const form = $('supportForm');
+      const fields = {
+        name: $('sName'),
+        email: $('sEmail'),
+        subject: $('sSubject'),
+        message: $('sMessage')
+      };
+      const submitBtn = $('sBtn');
+
+      function clearFieldErrors() {
+        Object.values(fields).forEach(f => f.classList.remove('bad'));
+      }
+
+      function validate() {
+        clearFieldErrors();
+        let ok = true;
+
+        if (!fields.name.value.trim()) { fields.name.classList.add('bad'); ok = false; }
+        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRe.test(fields.email.value.trim())) { fields.email.classList.add('bad'); ok = false; }
+        if (!fields.subject.value) { fields.subject.classList.add('bad'); ok = false; }
+        if (fields.message.value.trim().length < 10) { fields.message.classList.add('bad'); ok = false; }
+
+        return ok;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (!validate()) {
+          toast('Please check the highlighted fields.', 'error');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        const original = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i><span>Sending…</span>';
+
+        // Simulate a short network request
+        await new Promise(r => setTimeout(r, 900));
+
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = original;
+
+        toast('Thanks! Your message has been sent — we’ll be in touch soon.');
+        form.reset();
+        clearFieldErrors();
+      });
+
+      /* ---------- FAQ ACCORDION ---------- */
+      document.querySelectorAll('.faq-item').forEach(item => {
+        const q = item.querySelector('.faq-question');
+        q.addEventListener('click', () => {
+          const isOpen = item.classList.contains('open');
+          // Close other open items for a cleaner experience
+          document.querySelectorAll('.faq-item.open').forEach(o => {
+            if (o !== item) {
+              o.classList.remove('open');
+              const ic = o.querySelector('.faq-question i');
+              if (ic) ic.className = 'fas fa-plus';
+            }
+          });
+          item.classList.toggle('open', !isOpen);
+          const icon = q.querySelector('i');
+          if (icon) icon.className = 'fas ' + (item.classList.contains('open') ? 'fa-xmark' : 'fa-plus');
+        });
+      });
+
+      /* ---------- LIVE PILL (online / offline) ---------- */
+      const pill = document.querySelector('.pill');
+      function refreshPill() {
+        if (navigator.onLine === false) {
+          pill.className = 'pill';
+          pill.innerHTML = '<i class="fas fa-wifi"></i><span>Offline</span>';
+        } else {
+          pill.className = 'pill live';
+          pill.innerHTML = '<i class="fas fa-headset"></i><span>Support</span>';
+        }
+      }
+      window.addEventListener('online', refreshPill);
+      window.addEventListener('offline', refreshPill);
+      refreshPill();
+
+    })();
+  </script>
+</body>
+</html>
