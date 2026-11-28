@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🥣 Cereal Shop · Stock Inventory</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f9f5eb 0%, #f3ede1 100%);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* main glass container */
+    .inventory-wrapper {
+      max-width: 1400px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 3rem;
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.7);
+      padding: 2.5rem 2.2rem;
+      border: 1px solid rgba(255, 245, 225, 0.8);
+      transition: all 0.2s ease;
+    }
+
+    /* header section */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .brand-icon {
+      background: #c49a6c;
+      background: linear-gradient(135deg, #b5835a 0%, #9c6f47 100%);
+      width: 3.8rem;
+      height: 3.8rem;
+      border-radius: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 18px -8px rgba(120, 75, 35, 0.3);
+    }
+
+    .brand-icon i {
+      font-size: 2.2rem;
+      color: #fff7e8;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    }
+
+    .brand-text h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #3d2b1a;
+      line-height: 1.2;
+    }
+
+    .brand-text .sub {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #7a5e44;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.3rem;
+    }
+
+    .brand-text .sub i {
+      font-size: 0.8rem;
+      color: #b5835a;
+    }
+
+    .stats-badge {
+      background: #ffffffcc;
+      backdrop-filter: blur(8px);
+      padding: 0.9rem 1.8rem;
+      border-radius: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .stat-item i {
+      font-size: 1.4rem;
+      color: #9c6f47;
+      opacity: 0.8;
+    }
+
+    .stat-item .stat-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+      color: #b0957a;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #3d2b1a;
+      line-height: 1.2;
+    }
+
+    /* add product panel */
+    .add-panel {
+      background: #ffffffd6;
+      backdrop-filter: blur(10px);
+      border-radius: 2rem;
+      padding: 1.8rem 2rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 8px 18px -6px rgba(80, 55, 30, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+      border: 1px solid #f0e3d2;
+    }
+
+    .add-panel h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #4c3927;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .add-panel h2 i {
+      color: #b5835a;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+
+    .input-group {
+      flex: 1 1 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .input-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #7a5e44;
+      margin-left: 0.3rem;
+    }
+
+    .input-group input {
+      padding: 0.85rem 1.2rem;
+      border-radius: 2.5rem;
+      border: 1.5px solid #e7d8c7;
+      background: #fefcf9;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #2e1f13;
+      outline: none;
+      transition: 0.2s;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .input-group input:focus {
+      border-color: #b5835a;
+      box-shadow: 0 0 0 4px rgba(181, 131, 90, 0.15), inset 0 2px 4px rgba(0,0,0,0.02);
+      background: #ffffff;
+    }
+
+    .input-group input::placeholder {
+      color: #bbaa97;
+      font-weight: 400;
+      font-size: 0.9rem;
+    }
+
+    .btn-add {
+      background: #b5835a;
+      background: linear-gradient(135deg, #b5835a 0%, #9c6f47 100%);
+      border: none;
+      padding: 0.85rem 2.2rem;
+      border-radius: 2.5rem;
+      font-weight: 600;
+      font-size: 1rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      cursor: pointer;
+      box-shadow: 0 8px 14px -6px #7a5a3a55;
+      transition: all 0.2s;
+      border: 1px solid #ffffff40;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      margin-top: 0.3rem;
+    }
+
+    .btn-add i {
+      font-size: 1rem;
+    }
+
+    .btn-add:hover {
+      background: #a0754e;
+      background: linear-gradient(135deg, #a0754e 0%, #8b6040 100%);
+      transform: scale(1.02);
+      box-shadow: 0 12px 18px -6px #7a5a3a88;
+    }
+
+    /* inventory table section */
+    .inventory-section {
+      background: #ffffffd0;
+      backdrop-filter: blur(8px);
+      border-radius: 2rem;
+      overflow: hidden;
+      box-shadow: 0 6px 18px -6px rgba(60, 40, 20, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid #e9dbcb;
+    }
+
+    .section-header h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #3d2b1a;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .section-header h2 i {
+      color: #b5835a;
+      font-size: 1.3rem;
+    }
+
+    .badge-low-stock {
+      background: #fce9d6;
+      color: #ad6b38;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 1rem;
+      border-radius: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid #edd5bb;
+    }
+
+    .badge-low-stock i {
+      font-size: 0.7rem;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      padding: 0 0.5rem 0.5rem 0.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+      white-space: nowrap;
+    }
+
+    th {
+      text-align: left;
+      padding: 1.2rem 1rem 1rem 2rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #8b765f;
+      border-bottom: 1px solid #e9dbcb;
+    }
+
+    td {
+      padding: 1rem 1rem 1rem 2rem;
+      font-size: 0.95rem;
+      color: #3d2b1a;
+      border-bottom: 1px solid #f0e3d6;
+      font-weight: 500;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #fffbf5;
+    }
+
+    .product-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-weight: 600;
+      color: #2e1f13;
+    }
+
+    .product-emoji {
+      font-size: 1.6rem;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.05));
+    }
+
+    .stock-badge {
+      background: #e6f0e6;
+      color: #2a6d3a;
+      padding: 0.25rem 0.9rem;
+      border-radius: 2rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-block;
+      text-align: center;
+      min-width: 70px;
+    }
+
+    .stock-badge.low {
+      background: #fde7d9;
+      color: #b5531c;
+    }
+
+    .stock-badge.out {
+      background: #fad9d9;
+      color: #b33f3f;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: 1px solid #e7d8c7;
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #8b765f;
+      transition: 0.15s;
+      font-size: 0.9rem;
+    }
+
+    .btn-icon:hover {
+      background: #f0e3d6;
+      color: #5e3e28;
+      border-color: #b5835a;
+    }
+
+    .btn-icon.delete:hover {
+      background: #fad9d9;
+      color: #b33f3f;
+      border-color: #e0a7a7;
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: #b6a28c;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .empty-row i {
+      font-size: 1.5rem;
+      margin-right: 0.5rem;
+      color: #cbb79e;
+    }
+
+    .footer-note {
+      margin-top: 1.8rem;
+      text-align: right;
+      font-size: 0.8rem;
+      color: #b0957a;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .footer-note i {
+      font-size: 0.7rem;
+    }
+
+    /* responsive */
+    @media (max-width: 800px) {
+      .inventory-wrapper {
+        padding: 1.8rem 1.2rem;
+        border-radius: 2rem;
+      }
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.2rem;
+      }
+      .stats-badge {
+        width: 100%;
+        justify-content: space-around;
+      }
+      .form-grid {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-add {
+        justify-content: center;
+      }
+      th, td {
+        padding-left: 1.2rem;
+        padding-right: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="inventory-wrapper">
+    <!-- header -->
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-wheat-awn"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Cereal Stock</h1>
+          <div class="sub">
+            <i class="fa-solid fa-store"></i> 
+            <span>Golden Grain · inventory manager</span>
+          </div>
+        </div>
+      </div>
+      <div class="stats-badge" id="statsBadge">
+        <div class="stat-item">
+          <i class="fa-solid fa-cubes"></i>
+          <div class="stat-info">
+            <span class="stat-label">Products</span>
+            <span class="stat-value" id="totalProducts">0</span>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="fa-solid fa-boxes-stacked"></i>
+          <div class="stat-info">
+            <span class="stat-label">Total units</span>
+            <span class="stat-value" id="totalUnits">0</span>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div class="stat-info">
+            <span class="stat-label">Low stock</span>
+            <span class="stat-value" id="lowStockCount">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- add product panel -->
+    <div class="add-panel">
+      <h2><i class="fa-solid fa-circle-plus"></i> Add new cereal</h2>
+      <div class="form-grid">
+        <div class="input-group">
+          <label>Product name</label>
+          <input type="text" id="productName" placeholder="e.g. Honey Oats Crunch" maxlength="40">
+        </div>
+        <div class="input-group">
+          <label>Quantity</label>
+          <input type="number" id="productQty" placeholder="0" min="0" value="1">
+        </div>
+        <div class="input-group">
+          <label>Price ($)</label>
+          <input type="number" id="productPrice" placeholder="0.00" min="0" step="0.01" value="3.99">
+        </div>
+        <button class="btn-add" id="addBtn">
+          <i class="fa-solid fa-plus"></i> Add to stock
+        </button>
+      </div>
+    </div>
+
+    <!-- inventory table -->
+    <div class="inventory-section">
+      <div class="section-header">
+        <h2><i class="fa-solid fa-clipboard-list"></i> Current inventory</h2>
+        <span class="badge-low-stock" id="lowStockBadge">
+          <i class="fa-regular fa-bell"></i> low stock &lt; 5
+        </span>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Value</th>
+              <th style="text-align: right; padding-right: 2rem;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody">
+            <!-- filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="footer-note">
+      <i class="fa-regular fa-clock"></i> Real-time stock management · update or remove items
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- data ----------
+      let cereals = [
+        { id: 'c1', name: 'Honey Oats Crunch', emoji: '🥣', qty: 12, price: 4.99 },
+        { id: 'c2', name: 'Choco Puffs', emoji: '🍫', qty: 3, price: 3.49 },
+        { id: 'c3', name: 'Fruit Rings', emoji: '🍎', qty: 8, price: 5.25 },
+        { id: 'c4', name: 'Granola Gold', emoji: '🌾', qty: 2, price: 6.99 },
+        { id: 'c5', name: 'Cinnamon Stars', emoji: '⭐', qty: 0, price: 4.25 },
+      ];
+
+      // DOM elements
+      const inventoryBody = document.getElementById('inventoryBody');
+      const totalProductsSpan = document.getElementById('totalProducts');
+      const totalUnitsSpan = document.getElementById('totalUnits');
+      const lowStockCountSpan = document.getElementById('lowStockCount');
+      const lowStockBadge = document.getElementById('lowStockBadge');
+
+      // form inputs
+      const productNameInput = document.getElementById('productName');
+      const productQtyInput = document.getElementById('productQty');
+      const productPriceInput = document.getElementById('productPrice');
+      const addBtn = document.getElementById('addBtn');
+
+      // helper: generate short id
+      function genId() {
+        return 'c' + Date.now() + Math.random().toString(36).substring(2, 6);
+      }
+
+      // helper: get random cereal emoji
+      function getRandomEmoji() {
+        const emojis = ['🥣', '🥛', '🌾', '🍯', '🍫', '🍓', '⭐', '🥜', '🍎', '🌰', '🥥', '🧁', '🍪'];
+        return emojis[Math.floor(Math.random() * emojis.length)];
+      }
+
+      // ---------- render table + stats ----------
+      function renderInventory() {
+        // clear tbody
+        inventoryBody.innerHTML = '';
+
+        // if no cereals show empty state
+        if (cereals.length === 0) {
+          const emptyRow = document.createElement('tr');
+          emptyRow.className = 'empty-row';
+          emptyRow.innerHTML = `<td colspan="5"><i class="fa-regular fa-face-frown"></i> No cereals in stock. Add your first product above.</td>`;
+          inventoryBody.appendChild(emptyRow);
+        } else {
+          // sort? keep insertion order (newest at bottom)
+          cereals.forEach((cereal, index) => {
+            const row = document.createElement('tr');
+            const stockClass = cereal.qty === 0 ? 'out' : (cereal.qty < 5 ? 'low' : '');
+            const totalValue = (cereal.qty * cereal.price).toFixed(2);
+
+            row.innerHTML = `
+              <td>
+                <div class="product-cell">
+                  <span class="product-emoji">${cereal.emoji || '🥣'}</span>
+                  <span>${escapeHtml(cereal.name)}</span>
+                </div>
+              </td>
+              <td>$${cereal.price.toFixed(2)}</td>
+              <td>
+                <span class="stock-badge ${stockClass}">
+                  ${cereal.qty} ${cereal.qty === 1 ? 'unit' : 'units'}
+                </span>
+              </td>
+              <td>$${totalValue}</td>
+              <td style="text-align: right; padding-right: 2rem;">
+                <div class="actions" style="justify-content: flex-end;">
+                  <button class="btn-icon decrease" data-id="${cereal.id}" title="Decrease stock by 1"><i class="fa-solid fa-minus"></i></button>
+                  <button class="btn-icon increase" data-id="${cereal.id}" title="Increase stock by 1"><i class="fa-solid fa-plus"></i></button>
+                  <button class="btn-icon delete" data-id="${cereal.id}" title="Remove product"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+              </td>
+            `;
+            inventoryBody.appendChild(row);
+          });
+        }
+
+        // attach event listeners to action buttons
+        document.querySelectorAll('.btn-icon.decrease').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = btn.dataset.id;
+            adjustQuantity(id, -1);
+          });
+        });
+
+        document.querySelectorAll('.btn-icon.increase').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = btn.dataset.id;
+            adjustQuantity(id, +1);
+          });
+        });
+
+        document.querySelectorAll('.btn-icon.delete').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = btn.dataset.id;
+            removeProduct(id);
+          });
+        });
+
+        // update stats (products, total units, low stock count)
+        updateStats();
+      }
+
+      // adjust quantity by delta (only if not going below 0)
+      function adjustQuantity(id, delta) {
+        const cereal = cereals.find(c => c.id === id);
+        if (!cereal) return;
+        const newQty = cereal.qty + delta;
+        if (newQty < 0) {
+          // optional: flash or ignore, but we allow decrease only if >=0
+          if (cereal.qty === 0) {
+            // no negative stock, just return
+            return;
+          }
+        }
+        cereal.qty = Math.max(0, newQty);
+        renderInventory();
+      }
+
+      // remove product
+      function removeProduct(id) {
+        if (confirm('Remove this cereal from inventory?')) {
+          cereals = cereals.filter(c => c.id !== id);
+          renderInventory();
+        }
+      }
+
+      // update badge / stats
+      function updateStats() {
+        const totalProducts = cereals.length;
+        const totalUnits = cereals.reduce((sum, c) => sum + c.qty, 0);
+        const lowStockItems = cereals.filter(c => c.qty > 0 && c.qty < 5).length;
+        const outOfStock = cereals.filter(c => c.qty === 0).length;
+        const lowStockTotal = lowStockItems + outOfStock; // both count as low/out
+
+        totalProductsSpan.textContent = totalProducts;
+        totalUnitsSpan.textContent = totalUnits;
+        lowStockCountSpan.textContent = lowStockTotal;
+
+        // optionally color the low stock badge if >0
+        if (lowStockTotal > 0) {
+          lowStockBadge.style.background = '#fce9d6';
+          lowStockBadge.style.color = '#ad6b38';
+        } else {
+          lowStockBadge.style.background = '#e6f0e6';
+          lowStockBadge.style.color = '#2a6d3a';
+        }
+      }
+
+      // escape HTML to prevent XSS
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // ---------- add new product ----------
+      function addNewProduct() {
+        const name = productNameInput.value.trim();
+        const qty = parseInt(productQtyInput.value, 10);
+        const price = parseFloat(productPriceInput.value);
+
+        // validation
+        if (!name) {
+          alert('Please enter a product name.');
+          productNameInput.focus();
+          return;
+        }
+        if (isNaN(qty) || qty < 0) {
+          alert('Quantity must be a non-negative number.');
+          productQtyInput.focus();
+          return;
+        }
+        if (isNaN(price) || price <= 0) {
+          alert('Price must be greater than 0.');
+          productPriceInput.focus();
+          return;
+        }
+
+        // create new cereal
+        const newCereal = {
+          id: genId(),
+          name: name,
+          emoji: getRandomEmoji(),
+          qty: qty,
+          price: price,
+        };
+
+        cereals.push(newCereal);
+        renderInventory();
+
+        // clear form (keep placeholders with defaults)
+        productNameInput.value = '';
+        productQtyInput.value = '1';
+        productPriceInput.value = '3.99';
+        productNameInput.focus();
+      }
+
+      // ---------- init ----------
+      function init() {
+        // set some default form values
+        productQtyInput.value = '1';
+        productPriceInput.value = '3.99';
+        renderInventory();
+
+        // add button event
+        addBtn.addEventListener('click', addNewProduct);
+
+        // allow enter key in name field to trigger add
+        productNameInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addNewProduct();
+          }
+        });
+        productQtyInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addNewProduct();
+          }
+        });
+        productPriceInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addNewProduct();
+          }
+        });
+      }
+
+      // run
+      init();
+    })();
+  </script>
+</body>
+</html>
