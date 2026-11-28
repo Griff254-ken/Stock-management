@@ -3,41 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Golden Grain · Cereal Inventory</title>
+  <title>Golden Grain · Cereal Inventory (Kenya)</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%A3%3C/text%3E%3C/svg%3E">
   <style>
-    /* ---------- design tokens ---------- */
+    /* ---------- DESIGN TOKENS (Kenyan warm palette) ---------- */
     :root {
-      --bg: #f9f6f0;
+      --bg: #fbf7f1;
       --surface: #ffffff;
-      --surface-2: #fefcf8;
-      --surface-3: #f5f0e8;
-      --text: #2d241a;
-      --text-2: #6b5a48;
-      --text-3: #a08d78;
-      --line: #ede5da;
-      --line-2: #e0d4c5;
-      --accent: #c49a6c;
-      --accent-strong: #a87a4a;
-      --accent-bg: #faf0e3;
+      --surface-2: #fefbf7;
+      --surface-3: #f7f1e8;
+      --text: #2a1f14;
+      --text-2: #6d5a44;
+      --text-3: #a5907a;
+      --line: #efe6d9;
+      --line-2: #e2d6c6;
+      --accent: #d48c3b;              /* warm amber */
+      --accent-strong: #b06f1f;
+      --accent-bg: #fdf3e3;
       --ok: #2e7d4f;
-      --ok-bg: #e8f5ed;
+      --ok-bg: #e7f5ec;
       --warn: #c47a1e;
       --warn-bg: #fdf2e3;
       --danger: #b94a4a;
       --danger-bg: #fdeeee;
-      --sh-1: 0 2px 8px rgba(80, 55, 30, 0.04);
-      --sh-2: 0 8px 24px rgba(80, 55, 30, 0.06);
-      --sh-3: 0 20px 48px rgba(80, 55, 30, 0.12);
+      --sh-1: 0 2px 8px rgba(100, 70, 30, 0.05);
+      --sh-2: 0 8px 24px rgba(100, 70, 30, 0.07);
+      --sh-3: 0 20px 48px rgba(80, 55, 20, 0.14);
       --radius: 20px;
       --radius-sm: 14px;
       --row-pad: 16px 20px;
       --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-      --sidebar-width: 260px;
+      --bottom-nav-height: 68px;
     }
 
-    /* ---------- reset & base ---------- */
+    /* ---------- RESET & BASE ---------- */
     * {
       margin: 0;
       padding: 0;
@@ -48,10 +48,10 @@
     body {
       background: var(--bg);
       color: var(--text);
-      display: flex;
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
       transition: background 0.3s, color 0.3s;
+      padding-bottom: calc(var(--bottom-nav-height) + 20px);
     }
 
     button, input, select, textarea {
@@ -63,83 +63,55 @@
       outline-offset: 2px;
     }
 
-    /* ---------- sidebar ---------- */
-    .sidebar {
-      width: var(--sidebar-width);
+    /* ---------- BOTTOM NAVIGATION (Kenyan mobile-first) ---------- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--bottom-nav-height);
       background: #1f2a36;
-      color: #c8d2dc;
       display: flex;
-      flex-direction: column;
-      padding: 28px 16px;
-      flex-shrink: 0;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow: hidden;
-      transition: background 0.3s;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px env(safe-area-inset-bottom);
+      z-index: 900;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .sidebar::before {
+    .bottom-nav::before {
       content: '';
       position: absolute;
       inset: 0;
       background: url('https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w=800&auto=format&fit=crop') center/cover;
-      opacity: 0.08;
+      opacity: 0.06;
+      pointer-events: none;
     }
 
-    .sidebar::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(31, 42, 54, 0.96), rgba(31, 42, 54, 0.88));
-    }
-
-    .sidebar > * {
+    .bottom-nav > * {
       position: relative;
       z-index: 2;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 0 12px 32px;
-      font-weight: 700;
-      font-size: 1.5rem;
-      color: #fff;
-      text-decoration: none;
-      letter-spacing: -0.02em;
-    }
-
-    .brand i {
-      font-size: 2rem;
-      color: var(--accent);
-    }
-
-    .nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-    }
-
     .nav-item {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 14px;
-      padding: 13px 16px;
+      gap: 3px;
+      padding: 8px 14px;
       border-radius: 12px;
       color: #b8c9db;
       text-decoration: none;
       font-weight: 500;
-      font-size: 0.94rem;
-      border-left: 3px solid transparent;
+      font-size: 0.68rem;
       transition: background 0.15s, color 0.15s;
+      flex: 1;
+      text-align: center;
     }
 
     .nav-item i {
-      width: 20px;
-      text-align: center;
+      font-size: 1.25rem;
     }
 
     .nav-item:hover {
@@ -148,22 +120,19 @@
     }
 
     .nav-item.active {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      border-left-color: var(--accent);
+      color: var(--accent);
+      background: rgba(212, 140, 59, 0.12);
     }
 
-    .sb-foot {
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 16px;
-      margin-top: 10px;
+    .nav-item.active i {
+      color: var(--accent);
     }
 
-    /* ---------- main content ---------- */
+    /* ---------- MAIN CONTENT ---------- */
     .main {
-      flex: 1;
-      min-width: 0;
-      padding: 32px 40px 48px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
     }
 
     .top {
@@ -172,20 +141,31 @@
       align-items: center;
       gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
+    }
+
+    .brand-mobile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mobile i {
+      font-size: 1.8rem;
+      color: var(--accent-strong);
     }
 
     .top h1 {
-      font-size: 2rem;
+      font-size: 1.9rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: #2d241a;
+      color: #2a1f14;
     }
 
     .top p {
       color: var(--text-2);
-      font-size: 0.95rem;
-      margin-top: 6px;
+      font-size: 0.92rem;
+      margin-top: 4px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -198,7 +178,7 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .search {
@@ -215,7 +195,7 @@
 
     .search:focus-within {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(196, 154, 108, 0.2);
+      box-shadow: 0 0 0 3px rgba(212, 140, 59, 0.2);
     }
 
     .search > i {
@@ -227,7 +207,7 @@
       outline: 0;
       background: transparent;
       color: var(--text);
-      width: 240px;
+      width: 220px;
       font-size: 0.9rem;
       padding: 8px 0;
     }
@@ -284,22 +264,22 @@
       font-weight: 700;
     }
 
-    /* ---------- stats bar ---------- */
+    /* ---------- STATS BAR ---------- */
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 16px;
-      margin-bottom: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
     }
 
     .stat {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 18px 18px;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       box-shadow: var(--sh-1);
       transition: border-color 0.15s, transform 0.15s;
     }
@@ -334,15 +314,15 @@
 
     .stat b {
       display: block;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       line-height: 1.15;
       font-variant-numeric: tabular-nums;
       font-weight: 700;
-      color: #2d241a;
+      color: #2a1f14;
     }
 
     .stat span {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--text-2);
       font-weight: 500;
       text-transform: uppercase;
@@ -359,7 +339,7 @@
       color: var(--danger);
     }
 
-    /* ---------- toolbar ---------- */
+    /* ---------- TOOLBAR ---------- */
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -402,7 +382,7 @@
 
     .btn-primary {
       background: #1f2a36;
-      color: #f0e9df;
+      color: #f5ecdf;
       box-shadow: 0 6px 14px -6px rgba(31, 42, 54, 0.4);
     }
 
@@ -462,7 +442,7 @@
       border-color: var(--accent);
     }
 
-    /* ---------- table card ---------- */
+    /* ---------- TABLE CARD ---------- */
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -564,7 +544,7 @@
 
     .pname {
       font-weight: 600;
-      color: #2d241a;
+      color: #2a1f14;
     }
 
     .psub {
@@ -683,7 +663,7 @@
       background: var(--danger-bg);
     }
 
-    /* skeleton */
+    /* ---------- SKELETON ---------- */
     .skeleton td div {
       height: 14px;
       border-radius: 6px;
@@ -696,7 +676,7 @@
       to { background-position: -200% 0; }
     }
 
-    /* empty state */
+    /* ---------- EMPTY STATE ---------- */
     .empty {
       padding: 64px 24px;
       text-align: center;
@@ -721,7 +701,7 @@
       margin-top: 20px;
     }
 
-    /* table footer */
+    /* ---------- TABLE FOOTER ---------- */
     .tfoot {
       display: flex;
       justify-content: space-between;
@@ -767,11 +747,11 @@
       cursor: not-allowed;
     }
 
-    /* ---------- overlays & modals ---------- */
+    /* ---------- OVERLAYS & MODALS ---------- */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(45, 36, 26, 0.5);
+      background: rgba(42, 31, 20, 0.55);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
@@ -838,7 +818,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      color: #2d241a;
+      color: #2a1f14;
     }
 
     .p-head h2 i {
@@ -905,7 +885,7 @@
 
     .fg input:focus, .fg select:focus, .fg textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(196, 154, 108, 0.2);
+      box-shadow: 0 0 0 3px rgba(212, 140, 59, 0.2);
     }
 
     .fg input.bad, .fg select.bad {
@@ -926,7 +906,7 @@
       color: var(--danger);
     }
 
-    /* confirm dialog */
+    /* ---------- CONFIRM DIALOG ---------- */
     .confirm {
       padding: 32px;
       text-align: center;
@@ -962,13 +942,13 @@
       margin-top: 24px;
     }
 
-    /* toast */
+    /* ---------- TOAST ---------- */
     .toast {
       position: fixed;
-      bottom: 32px;
-      right: 32px;
+      bottom: calc(var(--bottom-nav-height) + 24px);
+      right: 24px;
       background: #1f2a36;
-      color: #f0e9df;
+      color: #f5ecdf;
       padding: 16px 24px;
       border-radius: 16px;
       font-size: 0.9rem;
@@ -1011,7 +991,7 @@
       color: var(--warn);
     }
 
-    /* segmented control */
+    /* ---------- SEGMENTED CONTROL ---------- */
     .seg {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1055,60 +1035,85 @@
       font-size: 0.9rem;
     }
 
-    /* responsive */
-    @media (max-width: 1000px) {
-      .sidebar {
-        position: fixed;
-        inset: auto 0 0 0;
-        width: 100%;
-        height: auto;
-        flex-direction: row;
-        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-        z-index: 900;
-        overflow: visible;
-      }
-
-      .brand, .sb-foot {
-        display: none;
-      }
-
-      .nav {
-        flex-direction: row;
-        justify-content: space-around;
-        gap: 2px;
-      }
-
-      .nav-item {
-        flex-direction: column;
-        gap: 3px;
-        padding: 9px 6px;
-        font-size: 0.68rem;
-        border-left: 0;
-        border-radius: 10px;
-        flex: 1;
-        text-align: center;
-      }
-
-      .nav-item.active {
-        box-shadow: inset 0 -3px 0 var(--accent);
-      }
-
-      body {
-        flex-direction: column;
-      }
-
-      .main {
-        padding: 24px 20px 110px;
-      }
-
-      .toast {
-        bottom: 96px;
-        left: 20px;
-        right: 20px;
-        max-width: none;
-      }
+    /* ---------- RECEIPT (thermal style) ---------- */
+    .receipt-paper {
+      background: #fff;
+      color: #1a1a1a;
+      font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace;
+      padding: 22px 20px;
+      max-width: 340px;
+      margin: 0 auto;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
     }
 
+    .receipt-paper h3 {
+      text-align: center;
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+
+    .receipt-paper .c {
+      text-align: center;
+    }
+
+    .receipt-paper .mut {
+      color: #666;
+    }
+
+    .receipt-paper .r {
+      text-align: right;
+    }
+
+    .receipt-paper hr {
+      border: 0;
+      border-top: 1px dashed #999;
+      margin: 10px 0;
+    }
+
+    .receipt-paper table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 0;
+    }
+
+    .receipt-paper td {
+      padding: 3px 0;
+      font-size: 12px;
+      border: 0;
+      white-space: normal;
+      vertical-align: top;
+      color: #1a1a1a;
+    }
+
+    .receipt-paper tr:hover {
+      background: none;
+    }
+
+    .receipt-paper .tot {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .receipt-paper .sig {
+      display: flex;
+      gap: 18px;
+      margin-top: 28px;
+    }
+
+    .receipt-paper .sig span {
+      flex: 1;
+      border-top: 1px solid #333;
+      padding-top: 4px;
+      text-align: center;
+      font-size: 10px;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
     @media (max-width: 700px) {
       .grid {
         grid-template-columns: 1fr;
@@ -1116,6 +1121,24 @@
 
       .fg.full {
         grid-column: 1;
+      }
+
+      .main {
+        padding: 20px 16px 30px;
+      }
+
+      .top h1 {
+        font-size: 1.5rem;
+      }
+
+      .search input {
+        width: 160px;
+      }
+
+      .toast {
+        left: 16px;
+        right: 16px;
+        max-width: none;
       }
     }
 
@@ -1160,8 +1183,8 @@
       }
 
       .p-head, .p-body, .p-foot {
-        padding-left: 22px;
-        padding-right: 22px;
+        padding-left: 20px;
+        padding-right: 20px;
       }
 
       .overlay {
@@ -1173,32 +1196,60 @@
         border-radius: 24px 24px 0 0;
         max-height: 94vh;
       }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media print {
+      @page { size: 80mm auto; margin: 3mm; }
+      body { background: #fff !important; padding: 0 !important; }
+      .bottom-nav, .main, .toast, .overlay:not(#receiptModal) { display: none !important; }
+      #receiptModal.open {
+        position: static !important;
+        background: none !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        display: block !important;
+      }
+      #receiptModal .panel {
+        box-shadow: none !important;
+        border: 0 !important;
+        max-height: none !important;
+        max-width: 100% !important;
+        transform: none !important;
+        background: #fff !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      #receiptModal .p-head, #receiptModal .p-foot { display: none !important; }
+      #receiptModal .p-body { padding: 0 !important; }
+      .receipt-paper { border: 0 !important; padding: 0 !important; max-width: none !important; }
     }
   </style>
 </head>
 <body>
-  <!-- ========== SIDEBAR ========== -->
-  <aside class="sidebar">
-    <a href="#" class="brand"><i class="fas fa-wheat-awn"></i><span>Golden Grain</span></a>
-    <nav class="nav">
-      <a href="#" class="nav-item"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
-      <a href="#" class="nav-item active" aria-current="page"><i class="fas fa-boxes"></i><span>Inventory</span></a>
-      <a href="#" class="nav-item"><i class="fas fa-truck"></i><span>Orders</span></a>
-      <a href="#" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
-      <a href="#" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
-    </nav>
-    <div class="sb-foot">
-      <a href="#" class="nav-item"><i class="fas fa-circle-question"></i><span>Support</span></a>
-      <a href="#" class="nav-item"><i class="fas fa-right-from-bracket"></i><span>Logout</span></a>
-    </div>
-  </aside>
+  <!-- ========== BOTTOM NAVIGATION ========== -->
+  <nav class="bottom-nav">
+    <a href="#" class="nav-item"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+    <a href="#" class="nav-item active" aria-current="page"><i class="fas fa-boxes"></i><span>Inventory</span></a>
+    <a href="#" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+    <a href="#" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+    <a href="#" class="nav-item"><i class="fas fa-circle-question"></i><span>Support</span></a>
+  </nav>
 
-  <!-- ========== MAIN ========== -->
+  <!-- ========== MAIN CONTENT ========== -->
   <main class="main">
     <header class="top">
       <div>
-        <h1>Inventory</h1>
-        <p><i class="fas fa-store"></i>Golden Grain · Cereal shop stock management</p>
+        <div class="brand-mobile">
+          <i class="fas fa-wheat-awn"></i>
+          <h1>Golden Grain</h1>
+        </div>
+        <p><i class="fas fa-store"></i>Cereal Shop · Nairobi, Kenya</p>
       </div>
       <div class="top-actions">
         <label class="search" id="searchBox">
@@ -1217,7 +1268,7 @@
       <button class="stat" data-stat="in"><i class="fas fa-circle-check"></i><div><b id="statIn">0</b><span>In stock</span></div></button>
       <button class="stat warn" data-stat="low"><i class="fas fa-triangle-exclamation"></i><div><b id="statLow">0</b><span>Low stock</span></div></button>
       <button class="stat bad" data-stat="out"><i class="fas fa-ban"></i><div><b id="statOut">0</b><span>Out of stock</span></div></button>
-      <div class="stat"><i class="fas fa-coins"></i><div><b id="statValue">$0</b><span>Stock value</span></div></div>
+      <div class="stat"><i class="fas fa-coins"></i><div><b id="statValue">Ksh 0</b><span>Stock value</span></div></div>
     </section>
 
     <!-- toolbar -->
@@ -1329,8 +1380,8 @@
               <span class="hint">Measurement unit</span>
             </div>
             <div class="fg">
-              <label for="fPrice">Unit price ($) <em>*</em></label>
-              <input type="number" id="fPrice" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 4.99">
+              <label for="fPrice">Unit price (Ksh) <em>*</em></label>
+              <input type="number" id="fPrice" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 650.00">
             </div>
             <div class="fg">
               <label for="fThreshold">Low-stock threshold</label>
@@ -1339,7 +1390,7 @@
             </div>
             <div class="fg full">
               <label for="fSupplier">Supplier</label>
-              <input id="fSupplier" placeholder="e.g. Nature's Best Foods" autocomplete="off">
+              <input id="fSupplier" placeholder="e.g. Nature's Best Foods Ltd." autocomplete="off">
             </div>
             <div class="fg full">
               <label for="fNotes">Notes</label>
@@ -1370,7 +1421,7 @@
               <div class="info-box" id="moveItem" style="font-weight:700">—</div>
             </div>
             <div class="fg full">
-              <label>Movement</label>
+              <label>Movement type</label>
               <div class="seg">
                 <label><input type="radio" name="mtype" value="in" checked> <i class="fas fa-arrow-down"></i> Receive stock</label>
                 <label><input type="radio" name="mtype" value="out"> <i class="fas fa-arrow-up"></i> Issue stock</label>
@@ -1383,6 +1434,10 @@
             <div class="fg full">
               <label for="moveNote">Reason / reference (optional)</label>
               <input id="moveNote" placeholder="e.g. Supplier delivery, order dispatch">
+            </div>
+            <div class="fg full" id="moveCustomerWrap" style="display:none">
+              <label for="moveCustomer">Customer name (for receipt)</label>
+              <input id="moveCustomer" placeholder="e.g. John Kamau" autocomplete="off">
             </div>
             <div class="fg full">
               <div class="info-box" id="movePreview">Current stock: —</div>
@@ -1423,7 +1478,7 @@
             <b id="rOut" style="display:block;font-size:1.3rem">0</b><span style="font-size:0.74rem;color:var(--text-2);text-transform:uppercase;letter-spacing:0.03em">Out of stock</span>
           </div>
           <div style="background:var(--surface-3);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center">
-            <b id="rValue" style="display:block;font-size:1.3rem">$0</b><span style="font-size:0.74rem;color:var(--text-2);text-transform:uppercase;letter-spacing:0.03em">Stock value</span>
+            <b id="rValue" style="display:block;font-size:1.3rem">Ksh 0</b><span style="font-size:0.74rem;color:var(--text-2);text-transform:uppercase;letter-spacing:0.03em">Stock value</span>
           </div>
         </div>
         <div style="border:1px solid var(--line);border-radius:16px;overflow-x:auto">
@@ -1466,6 +1521,24 @@
     </div>
   </div>
 
+  <!-- ========== RECEIPT MODAL ========== -->
+  <div class="overlay z-top" id="receiptModal">
+    <div class="panel small" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <div class="p-head">
+        <h2 id="receiptTitle"><i class="fas fa-receipt"></i> Stock issue receipt</h2>
+        <button class="chip-btn plain" id="receiptClose" aria-label="Close"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div class="p-body">
+        <div class="receipt-paper" id="receiptPaper"></div>
+      </div>
+      <div class="p-foot">
+        <button class="btn btn-outline" id="receiptWhatsApp"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+        <button class="btn btn-outline" id="receiptDone">Done</button>
+        <button class="btn btn-primary" id="receiptPrint"><i class="fas fa-print"></i> Print</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ========== TOAST ========== -->
   <div class="toast" id="toast" role="status" aria-live="polite">
     <i class="fas fa-check-circle" id="toastIcon"></i>
@@ -1478,7 +1551,8 @@
 
       /* ---------- STATE ---------- */
       const PAGE = 8;
-      const STORAGE_KEY = 'goldenGrainInventory';
+      const STORAGE_KEY = 'goldenGrainInventoryKE';
+      const RECEIPT_KEY = 'goldenGrainLastReceipt';
       let inv = [];
       let editId = null;
       let page = 1;
@@ -1486,7 +1560,7 @@
       let sortDir = 'asc';
       let moveId = null;
       let flashId = null;
-      let online = true;
+      let lastReceipt = null;
 
       const F = { search: '', category: '', status: '' };
 
@@ -1509,7 +1583,9 @@
         moveForm: $('moveForm'),
         moveQty: $('moveQty'),
         report: $('reportModal'),
-        toast: $('toast')
+        toast: $('toast'),
+        receipt: $('receiptModal'),
+        receiptPaper: $('receiptPaper'),
       };
 
       /* ---------- HELPERS ---------- */
@@ -1527,9 +1603,9 @@
 
       const num = n => Number(n) || 0;
       const round2 = n => Math.round(n * 100) / 100;
-      const fmtN = n => num(n).toLocaleString('en-US');
-      const money = n => num(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const ksh = n => '$' + money(n);
+      const fmtN = n => num(n).toLocaleString('en-KE');
+      const money = n => num(n).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const ksh = n => 'Ksh ' + money(n);
 
       const esc = s => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 
@@ -1563,14 +1639,14 @@
         } catch (_) { /* ignore */ }
         if (!inv.length) {
           inv = [
-            { id: 'c1', name: 'Honey Oats Crunch', sku: 'CRL-101', category: 'Oats', quantity: 24, unit: 'boxes', price: 4.99, threshold: 5, supplier: "Nature's Best Foods", notes: '' },
-            { id: 'c2', name: 'Choco Puffs Deluxe', sku: 'CRL-102', category: 'Puffs', quantity: 3, unit: 'boxes', price: 3.49, threshold: 5, supplier: 'Sweet Grain Co.', notes: '' },
-            { id: 'c3', name: 'Fruit Rings Tropical', sku: 'CRL-103', category: 'Rings', quantity: 8, unit: 'boxes', price: 5.25, threshold: 5, supplier: 'Tropical Harvest', notes: '' },
-            { id: 'c4', name: 'Granola Gold Premium', sku: 'CRL-104', category: 'Granola', quantity: 2, unit: 'packs', price: 6.99, threshold: 5, supplier: 'Golden Grain Mills', notes: '' },
-            { id: 'c5', name: 'Cinnamon Stars', sku: 'CRL-105', category: 'Flakes', quantity: 0, unit: 'boxes', price: 4.25, threshold: 5, supplier: 'Star Foods', notes: '' },
-            { id: 'c6', name: 'Muesli Mountain Mix', sku: 'CRL-106', category: 'Muesli', quantity: 14, unit: 'bags', price: 7.50, threshold: 5, supplier: 'Alpine Naturals', notes: '' },
-            { id: 'c7', name: 'Maple Flakes', sku: 'CRL-107', category: 'Flakes', quantity: 6, unit: 'boxes', price: 4.75, threshold: 5, supplier: 'Maple Leaf Cereals', notes: '' },
-            { id: 'c8', name: 'Berry Granola Crunch', sku: 'CRL-108', category: 'Granola', quantity: 12, unit: 'packs', price: 8.25, threshold: 5, supplier: 'Berry Good Ltd.', notes: '' },
+            { id: 'c1', name: 'Honey Oats Crunch', sku: 'CRL-101', category: 'Oats', quantity: 24, unit: 'boxes', price: 650, threshold: 5, supplier: "Nature's Best Foods", notes: '' },
+            { id: 'c2', name: 'Choco Puffs Deluxe', sku: 'CRL-102', category: 'Puffs', quantity: 3, unit: 'boxes', price: 450, threshold: 5, supplier: 'Sweet Grain Co.', notes: '' },
+            { id: 'c3', name: 'Fruit Rings Tropical', sku: 'CRL-103', category: 'Rings', quantity: 8, unit: 'boxes', price: 550, threshold: 5, supplier: 'Tropical Harvest', notes: '' },
+            { id: 'c4', name: 'Granola Gold Premium', sku: 'CRL-104', category: 'Granola', quantity: 2, unit: 'packs', price: 850, threshold: 5, supplier: 'Golden Grain Mills', notes: '' },
+            { id: 'c5', name: 'Cinnamon Stars', sku: 'CRL-105', category: 'Flakes', quantity: 0, unit: 'boxes', price: 420, threshold: 5, supplier: 'Star Foods', notes: '' },
+            { id: 'c6', name: 'Muesli Mountain Mix', sku: 'CRL-106', category: 'Muesli', quantity: 14, unit: 'bags', price: 950, threshold: 5, supplier: 'Alpine Naturals', notes: '' },
+            { id: 'c7', name: 'Maple Flakes', sku: 'CRL-107', category: 'Flakes', quantity: 6, unit: 'boxes', price: 480, threshold: 5, supplier: 'Maple Leaf Cereals', notes: '' },
+            { id: 'c8', name: 'Berry Granola Crunch', sku: 'CRL-108', category: 'Granola', quantity: 12, unit: 'packs', price: 1050, threshold: 5, supplier: 'Berry Good Ltd.', notes: '' },
           ];
         }
         saveToStorage();
@@ -1627,15 +1703,6 @@
       }
 
       /* ---------- RENDER ---------- */
-      function skeleton() {
-        el.tbody.innerHTML = Array.from({ length: 5 }).map(() =>
-          '<tr class="skeleton"><td><div style="width:180px"></div></td>' +
-          '<td><div style="width:80px"></div></td>'.repeat(2) +
-          '<td><div style="width:60px"></div></td>'.repeat(2) +
-          '<td><div style="width:80px"></div></td><td></td></tr>'
-        ).join('');
-      }
-
       function render() {
         const list = sorted(filtered());
         const pages = Math.max(1, Math.ceil(list.length / PAGE));
@@ -1841,6 +1908,7 @@
         moveId = item.id;
         $('moveItem').textContent = item.name + ' · ' + item.sku;
         el.moveForm.reset();
+        $('moveCustomerWrap').style.display = 'none';
         movePreview();
         open(el.move);
         setTimeout(() => el.moveQty.focus(), 120);
@@ -1862,6 +1930,8 @@
         const p = $('movePreview');
         p.textContent = 'Current stock: ' + fmtN(cur) + ' ' + u + (amt > 0 ? '  →  New balance: ' + fmtN(next) + ' ' + u : '');
         p.style.color = next < 0 ? 'var(--danger)' : '';
+        // show customer field only when issuing
+        $('moveCustomerWrap').style.display = mtype() === 'out' ? 'block' : 'none';
       }
 
       el.moveForm.addEventListener('change', movePreview);
@@ -1882,6 +1952,8 @@
           toast('Not enough stock. You cannot issue more than the available balance.', 'error');
           return;
         }
+        const customer = $('moveCustomer').value.trim();
+        const note = $('moveNote').value.trim();
         it.quantity = next;
         saveToStorage();
         const id = it.id;
@@ -1890,7 +1962,103 @@
         flashId = id;
         render();
         toast((kind === 'out' ? 'Stock issued.' : 'Stock received.') + ' New balance: ' + fmtN(next) + ' ' + u2);
+
+        // generate receipt when issuing stock
+        if (kind === 'out') {
+          showReceipt({
+            type: 'out',
+            item: { name: it.name, sku: it.sku, unit: u2, price: num(it.price) },
+            qty: amt,
+            customer: customer || 'Walk-in customer',
+            note: note,
+          });
+        }
       });
+
+      /* ---------- RECEIPT GENERATION ---------- */
+      function receiptNo() {
+        const d = new Date();
+        let seq = 1;
+        try {
+          seq = (parseInt(localStorage.getItem('goldenGrainRcSeq') || '0', 10) || 0) + 1;
+          localStorage.setItem('goldenGrainRcSeq', String(seq));
+        } catch (_) { /* ignore */ }
+        return 'RC-' + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + String(seq).padStart(4, '0');
+      }
+
+      function buildReceiptHtml(r) {
+        const total = round2(r.qty * r.item.price);
+        const d = new Date();
+        const dateStr = d.toLocaleDateString('en-KE', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
+        return `<h3>GOLDEN GRAIN</h3>
+          <div class="c mut">Cereal Shop · Nairobi, Kenya</div>
+          <hr>
+          <div class="c"><b>STOCK ISSUE RECEIPT</b></div>
+          <div>No: ${esc(r.no)}</div>
+          <div>Date: ${esc(dateStr)}</div>
+          <div>Customer: ${esc(r.customer)}</div>
+          ${r.note ? `<div>Ref: ${esc(r.note)}</div>` : ''}
+          <hr>
+          <table>
+            <tbody>
+              <tr><td colspan="2"><b>${esc(r.item.name)}</b>${r.item.sku ? ` <span class="mut">(${esc(r.item.sku)})</span>` : ''}</td></tr>
+              <tr>
+                <td>${fmtN(r.qty)} ${esc(r.item.unit)} × ${money(r.item.price)}</td>
+                <td class="r">${money(total)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <hr>
+          <div class="tot"><span>TOTAL (Ksh)</span><span>${money(total)}</span></div>
+          <div class="mut">${fmtN(r.qty)} ${esc(r.item.unit)} issued</div>
+          <div class="sig"><span>Issued by</span><span>Received by</span></div>
+          <hr>
+          <div class="c mut">Asante sana! Thank you for your business.</div>`;
+      }
+
+      function showReceipt(r) {
+        r.no = receiptNo();
+        r.total = round2(r.qty * r.item.price);
+        lastReceipt = r;
+        try { localStorage.setItem(RECEIPT_KEY, JSON.stringify(r)); } catch (_) { /* ignore */ }
+        el.receiptPaper.innerHTML = buildReceiptHtml(r);
+        open(el.receipt);
+        setTimeout(() => $('receiptPrint').focus(), 150);
+      }
+
+      function closeReceipt() {
+        close(el.receipt);
+      }
+
+      function printReceipt() {
+        const ps = document.createElement('style');
+        ps.textContent = '@page { size: 80mm auto; margin: 3mm; }';
+        document.head.appendChild(ps);
+        const cleanup = () => { ps.remove(); removeEventListener('afterprint', cleanup); };
+        addEventListener('afterprint', cleanup);
+        window.print();
+      }
+
+      function receiptText(r) {
+        return [
+          '*GOLDEN GRAIN: Stock issue ' + r.no + '*',
+          'Customer: ' + r.customer,
+          '',
+          '• ' + r.item.name + ' (' + r.item.sku + ')',
+          '  ' + fmtN(r.qty) + ' ' + r.item.unit + ' × ' + ksh(r.item.price) + ' = ' + ksh(r.total),
+          '',
+          '*Total: ' + ksh(r.total) + '*',
+          '',
+          'Asante sana!'
+        ].join('\n');
+      }
+
+      $('receiptClose').onclick = $('receiptDone').onclick = closeReceipt;
+      $('receiptPrint').onclick = printReceipt;
+      $('receiptWhatsApp').onclick = () => {
+        if (lastReceipt) window.open('https://wa.me/?text=' + encodeURIComponent(receiptText(lastReceipt)), '_blank', 'noopener');
+      };
+      el.receipt.addEventListener('mousedown', e => { if (e.target === el.receipt) closeReceipt(); });
 
       /* ---------- CONFIRM ---------- */
       function confirmBox(title, text, yes) {
@@ -1946,7 +2114,7 @@
         if (!inv.length) return toast('Nothing to report: inventory is empty.', 'warning');
         const now = new Date();
         const items = sorted(filtered());
-        $('rDate').textContent = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) + ' · ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        $('rDate').textContent = now.toLocaleDateString('en-KE', { year: 'numeric', month: 'short', day: 'numeric' }) + ' · ' + now.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
         $('rCount').textContent = items.length + ' item' + (items.length !== 1 ? 's' : '');
         let u = 0, l = 0, o = 0, v = 0;
         $('rBody').innerHTML = items.map(i => {
@@ -2041,6 +2209,7 @@
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
           if ($('confirmModal').classList.contains('open')) return $('cNo').click();
+          if (el.receipt.classList.contains('open')) return closeReceipt();
           if (el.modal.classList.contains('open')) closeModal();
           if (el.move.classList.contains('open')) closeMove();
           if (el.report.classList.contains('open')) closeReport();
